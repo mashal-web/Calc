@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -174,7 +173,8 @@ fun CalculatorScreen() {
                                 "CLOSE" -> insert(")")
                                 "PI" -> insert("π")
                                 "E" -> insert("e")
-                                "CLEAR" -> { expression = ""; cursor = 0; result = "0"; message = "Cleared" }\n                                "DEL" -> removeBeforeCursor()
+                                "CLEAR" -> { expression = ""; cursor = 0; result = "0"; message = "Cleared" }
+                                "DEL" -> removeBeforeCursor()
                                 "MULTIPLY" -> insert("×")
                                 "DIVIDE" -> insert("÷")
                                 "PLUS" -> insert("+")
