@@ -14,9 +14,14 @@ class CalculatorEngineTest {
     @Test fun handlesRightAssociativePower() = close(512.0, "2^3^2")
     @Test fun evaluatesDegreeTrigonometry() = close(1.0, "sin(90)")
     @Test fun evaluatesRadianTrigonometry() = close(1.0, "sin(pi/2)", false)
+    @Test fun evaluatesInverseTrigonometry() = close(30.0, "asin(0.5)")
     @Test fun evaluatesLogarithms() = close(3.0, "log(1000)")
     @Test fun evaluatesNaturalLogarithm() = close(1.0, "ln(e)")
     @Test fun evaluatesFactorial() = close(120.0, "5!")
+    @Test fun evaluatesPercent() = close(0.5, "50%")
+    @Test fun evaluatesImplicitMultiplicationWithPi() = close(2.0 * Math.PI, "2π")
+    @Test fun evaluatesImplicitMultiplicationWithParentheses() = close(12.0, "3(2+2)")
+    @Test fun evaluatesImplicitMultiplicationWithFunctions() = close(1.0, "2sin(30)")
     @Test fun evaluatesConstants() = close(Math.PI * 2.0, "2*pi")
     @Test fun rejectsDivisionByZero() {
         assertThrows(ArithmeticException::class.java) { CalculatorEngine.evaluate("5/0") }
