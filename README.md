@@ -1,26 +1,36 @@
-# CW Engineering — Android app project
+# Calc — ClassWiz-inspired scientific calculator
 
-This is an Android Studio/Gradle project wrapping the CW Engineering calculator UI in an Android WebView and running the existing Flask + SymPy engine inside the app with Chaquopy. The user does not need Termux or a separate server once an APK is built.
+A native Android scientific calculator with a colorful interface inspired by the physical Casio fx-991CW layout. This project uses original Kotlin code and an independent expression evaluator.
 
-## Build an APK for free using GitHub Actions (phone-friendly)
+## Current foundation
 
-1. Create a GitHub account if needed and create a **new empty repository** named `cw-engineering-android`.
-2. Upload the *contents of this project folder* to the repository (not the ZIP itself). The `.github/workflows/build-apk.yml` file must be included. You can do this in GitHub's mobile website using **Add file → Upload files**; if GitHub mobile upload is awkward, use the repository's web interface in Chrome desktop-site mode.
-3. Open the repository's **Actions** tab and select **Build CW Engineering APK**.
-4. Tap **Run workflow**. Wait for the job to finish successfully.
-5. Open the completed workflow run and download the artifact named `CW-Engineering-debug-apk`.
-6. Extract the artifact ZIP, tap `app-debug.apk`, and allow installation from that source if Android asks.
+- Kotlin + Jetpack Compose + Material 3
+- Five-column scientific keypad with color-coded function groups
+- Expression display and answer display
+- Parentheses, arithmetic, powers, factorial, trigonometry, logarithms and constants
+- DEG/RAD switching
+- Recursive-descent expression parser
+- Pure Kotlin engine tests
 
-Every build run uploads an APK artifact for 14 days. The artifact download is a ZIP containing the APK.
+## Build
 
-## Build locally
+Requires JDK 17 and Android SDK 35.
 
-Open this folder in Android Studio with JDK 17 and Android SDK platform 35, then run `assembleDebug`.
+```bash
+gradle assembleDebug
+gradle testDebugUnitTest
+```
 
-## Important notes
+The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
 
-- This is an **Android app project**, not a prebuilt APK. The APK is produced only after a successful build.
-- This initial Android wrapper has not yet been compiled or tested on a physical phone in this environment. Confirm the GitHub Actions build succeeds before installing.
-- Flask and SymPy are packaged through Chaquopy. First build can take several minutes and needs network access to download Gradle and Python dependencies.
-- The calculator's local HTTP server listens only on `127.0.0.1` and is not exposed to the network.
-- Engineering calculations should be independently checked before use in safety-critical decisions.
+## Project structure
+
+- `app/src/main/java/com/cwengineering/calculator/MainActivity.kt` — Android entry point
+- `ui/CalculatorScreen.kt` — display, keypad and interaction state
+- `ui/CalcPalette.kt` — color system and Material theme
+- `engine/CalculatorEngine.kt` — expression parser and numerical functions
+- `engine/CalculatorEngineTest.kt` — engine tests
+
+## Scope
+
+This is the first foundation increment. Advanced ClassWiz-style modes (equations, matrices, vectors, statistics, tables and distributions), exact fraction/surd formatting, persistent history and full physical-key secondary mappings will be added in later phases. The interface is inspired by the calculator form factor; it is not Casio software or an official Casio product.
