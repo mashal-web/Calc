@@ -35,15 +35,15 @@ private enum class KeyTone { NUMBER, FUNCTION, OPERATOR, SYSTEM, ACCENT, WARNING
 private data class CalcKey(val label: String, val action: String, val tone: KeyTone)
 
 private val keypad = listOf(
-    listOf(CalcKey("SHIFT", "SHIFT", KeyTone.WARNING), CalcKey("ALPHA", "ALPHA", KeyTone.FUNCTION), CalcKey("◀", "LEFT", KeyTone.SYSTEM), CalcKey("▶", "RIGHT", KeyTone.SYSTEM), CalcKey("MENU", "MENU", KeyTone.ACCENT)),
-    listOf(CalcKey("SETUP", "SETUP", KeyTone.SYSTEM), CalcKey("x²", "SQUARE", KeyTone.FUNCTION), CalcKey("xʸ", "POWER", KeyTone.FUNCTION), CalcKey("√", "SQRT", KeyTone.FUNCTION), CalcKey("x⁻¹", "RECIPROCAL", KeyTone.FUNCTION)),
-    listOf(CalcKey("sin", "SIN", KeyTone.FUNCTION), CalcKey("cos", "COS", KeyTone.FUNCTION), CalcKey("tan", "TAN", KeyTone.FUNCTION), CalcKey("log", "LOG", KeyTone.FUNCTION), CalcKey("ln", "LN", KeyTone.FUNCTION)),
-    listOf(CalcKey("(", "OPEN", KeyTone.SYSTEM), CalcKey(")", "CLOSE", KeyTone.SYSTEM), CalcKey("!", "FACT", KeyTone.FUNCTION), CalcKey("÷", "DIVIDE", KeyTone.OPERATOR), CalcKey("×", "MULTIPLY", KeyTone.OPERATOR)),
-    listOf(CalcKey("7", "7", KeyTone.NUMBER), CalcKey("8", "8", KeyTone.NUMBER), CalcKey("9", "9", KeyTone.NUMBER), CalcKey("−", "MINUS", KeyTone.OPERATOR), CalcKey("+", "PLUS", KeyTone.OPERATOR)),
-    listOf(CalcKey("4", "4", KeyTone.NUMBER), CalcKey("5", "5", KeyTone.NUMBER), CalcKey("6", "6", KeyTone.NUMBER), CalcKey("Ans", "ANS", KeyTone.SYSTEM), CalcKey("DEL", "DEL", KeyTone.WARNING)),
-    listOf(CalcKey("1", "1", KeyTone.NUMBER), CalcKey("2", "2", KeyTone.NUMBER), CalcKey("3", "3", KeyTone.NUMBER), CalcKey("π", "PI", KeyTone.FUNCTION), CalcKey("e", "E", KeyTone.FUNCTION)),
-    listOf(CalcKey("0", "0", KeyTone.NUMBER), CalcKey(".", "DOT", KeyTone.NUMBER), CalcKey("EXP", "EXP", KeyTone.FUNCTION), CalcKey("DEG/RAD", "ANGLE", KeyTone.SYSTEM), CalcKey("=", "EQUALS", KeyTone.ACCENT)),
-    listOf(CalcKey("AC", "CLEAR", KeyTone.WARNING), CalcKey("%", "MOD", KeyTone.FUNCTION), CalcKey("±", "SIGN", KeyTone.SYSTEM), CalcKey("×10ˣ", "TENPOWER", KeyTone.FUNCTION), CalcKey("⌫", "DEL", KeyTone.WARNING))
+    listOf(CalcKey("ON", "ON", KeyTone.WARNING), CalcKey("HOME", "HOME", KeyTone.SYSTEM), CalcKey("SETTINGS", "SETTINGS", KeyTone.SYSTEM)),
+    listOf(CalcKey("▲", "UP", KeyTone.SYSTEM), CalcKey("◀", "LEFT", KeyTone.SYSTEM), CalcKey("OK", "OK", KeyTone.ACCENT), CalcKey("▶", "RIGHT", KeyTone.SYSTEM), CalcKey("▼", "DOWN", KeyTone.SYSTEM)),
+    listOf(CalcKey("SHIFT", "SHIFT", KeyTone.WARNING), CalcKey("VARIABLE", "VARIABLE", KeyTone.SYSTEM), CalcKey("f(x)", "FUNCTION", KeyTone.FUNCTION), CalcKey("CATALOG", "CATALOG", KeyTone.FUNCTION), CalcKey("TOOLS", "TOOLS", KeyTone.SYSTEM)),
+    listOf(CalcKey("x", "X", KeyTone.FUNCTION), CalcKey("□/□", "FRACTION", KeyTone.FUNCTION), CalcKey("√", "SQRT", KeyTone.FUNCTION), CalcKey("xʸ", "POWER", KeyTone.FUNCTION), CalcKey("x²", "SQUARE", KeyTone.FUNCTION)),
+    listOf(CalcKey("log", "LOG", KeyTone.FUNCTION), CalcKey("Ans", "ANS", KeyTone.SYSTEM), CalcKey("sin", "SIN", KeyTone.FUNCTION), CalcKey("cos", "COS", KeyTone.FUNCTION), CalcKey("tan", "TAN", KeyTone.FUNCTION)),
+    listOf(CalcKey("(", "OPEN", KeyTone.SYSTEM), CalcKey(")", "CLOSE", KeyTone.SYSTEM), CalcKey("π", "PI", KeyTone.FUNCTION), CalcKey("e", "E", KeyTone.FUNCTION), CalcKey("i", "I", KeyTone.FUNCTION)),
+    listOf(CalcKey("7", "7", KeyTone.NUMBER), CalcKey("8", "8", KeyTone.NUMBER), CalcKey("9", "9", KeyTone.NUMBER), CalcKey("×", "MULTIPLY", KeyTone.OPERATOR), CalcKey("÷", "DIVIDE", KeyTone.OPERATOR)),
+    listOf(CalcKey("4", "4", KeyTone.NUMBER), CalcKey("5", "5", KeyTone.NUMBER), CalcKey("6", "6", KeyTone.NUMBER), CalcKey("+", "PLUS", KeyTone.OPERATOR), CalcKey("−", "MINUS", KeyTone.OPERATOR)),
+    listOf(CalcKey("1", "1", KeyTone.NUMBER), CalcKey("2", "2", KeyTone.NUMBER), CalcKey("3", "3", KeyTone.NUMBER), CalcKey("0", "0", KeyTone.NUMBER), CalcKey(".", "DOT", KeyTone.NUMBER), CalcKey("EXE", "EQUALS", KeyTone.ACCENT))
 )
 
 @Composable
@@ -53,10 +53,10 @@ fun CalculatorScreen() {
     var answer by remember { mutableStateOf(0.0) }
     var degrees by remember { mutableStateOf(true) }
     var shifted by remember { mutableStateOf(false) }
-    var alpha by remember { mutableStateOf(false) }
     var cursor by remember { mutableStateOf(0) }
-    var message by remember { mutableStateOf("Scientific") }
-    var showMenu by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Calculate") }
+    var dialogTitle by remember { mutableStateOf("") }
+    var dialogText by remember { mutableStateOf("") }
 
     fun insert(value: String) {
         expression = expression.substring(0, cursor) + value + expression.substring(cursor)
@@ -73,61 +73,64 @@ fun CalculatorScreen() {
             val normalized = expression.replace("×", "*").replace("÷", "/").replace("−", "-")
             answer = CalculatorEngine.evaluate(normalized, degrees)
             result = CalculatorEngine.format(answer)
-            message = "Calculated"
+            message = "Calculation complete"
         } catch (error: Exception) {
             result = "Math error"
             message = error.message ?: "Invalid expression"
         }
     }
+    fun showInfo(title: String, text: String) {
+        dialogTitle = title
+        dialogText = text
+    }
 
-    if (showMenu) {
+    if (dialogTitle.isNotEmpty()) {
         AlertDialog(
-            onDismissRequest = { showMenu = false },
-            title = { Text("Calculation modes") },
-            text = { Text("Scientific mode is active. Equation, matrix, vector, statistics and table modes will be added in later phases.") },
-            confirmButton = { TextButton(onClick = { showMenu = false }) { Text("Continue") } },
+            onDismissRequest = { dialogTitle = "" },
+            title = { Text(dialogTitle) },
+            text = { Text(dialogText) },
+            confirmButton = { TextButton(onClick = { dialogTitle = "" }) { Text("Close") } },
             containerColor = Panel, titleContentColor = TextPrimary, textContentColor = TextMuted
         )
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().background(Ink).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+        modifier = Modifier.fillMaxSize().background(Ink).verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("CALC", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                Text("CLASSWIZ-INSPIRED SCIENTIFIC", color = TextMuted, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                Text("CALC", color = TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                Text("SCIENTIFIC • CLASSWIZ-INSPIRED", color = TextMuted, fontSize = 9.sp, letterSpacing = 1.sp)
             }
             Text(if (degrees) "DEG" else "RAD", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
 
         Column(
-            modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp)).padding(horizontal = 15.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(message, color = TextMuted, fontSize = 11.sp, modifier = Modifier.weight(1f), maxLines = 1)
-                Text(if (shifted) "SHIFT " else "", color = Amber, fontSize = 10.sp)
-                Text(if (alpha) "ALPHA" else "", color = Teal, fontSize = 10.sp)
+                Text(message, color = TextMuted, fontSize = 10.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                if (shifted) Text("SHIFT", color = Amber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
-            Text(if (expression.isEmpty()) "0" else expression, color = TextPrimary, fontSize = 23.sp,
+            Text(if (expression.isEmpty()) "0" else expression, color = TextPrimary, fontSize = 22.sp,
                 textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth(), maxLines = 2)
-            Spacer(Modifier.height(2.dp))
-            Text(result, color = Cyan, fontSize = 32.sp, fontWeight = FontWeight.SemiBold,
+            Spacer(Modifier.height(1.dp))
+            Text(result, color = Cyan, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth(), maxLines = 1)
         }
 
-        keypad.forEach { row ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        keypad.forEachIndexed { rowIndex, row ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 row.forEach { key ->
                     val color = when (key.tone) {
                         KeyTone.NUMBER -> PanelRaised
                         KeyTone.FUNCTION -> Violet.copy(alpha = 0.22f)
-                        KeyTone.OPERATOR -> Cyan.copy(alpha = 0.22f)
-                        KeyTone.SYSTEM -> Panel.copy(alpha = 0.9f)
+                        KeyTone.OPERATOR -> Cyan.copy(alpha = 0.20f)
+                        KeyTone.SYSTEM -> Panel.copy(alpha = 0.95f)
                         KeyTone.ACCENT -> Cyan
-                        KeyTone.WARNING -> Amber.copy(alpha = 0.22f)
+                        KeyTone.WARNING -> Amber.copy(alpha = 0.20f)
                     }
                     val contentColor = when (key.tone) {
                         KeyTone.ACCENT -> Ink
@@ -140,56 +143,57 @@ fun CalculatorScreen() {
                     Button(
                         onClick = {
                             when (key.action) {
-                                "SHIFT" -> shifted = !shifted
-                                "ALPHA" -> alpha = !alpha
+                                "ON" -> { expression = ""; cursor = 0; result = "0"; message = "Ready" }
+                                "HOME" -> showInfo("HOME", "Calculate is the active app. Equation, inequality, spreadsheet, table, complex and Base-N modes are planned.")
+                                "SETTINGS" -> { degrees = !degrees; message = if (degrees) "Degree mode" else "Radian mode" }
+                                "UP", "DOWN", "OK" -> message = when (key.action) { "UP" -> "Previous item"; "DOWN" -> "Next item"; else -> "Selected" }
                                 "LEFT" -> cursor = (cursor - 1).coerceAtLeast(0)
                                 "RIGHT" -> cursor = (cursor + 1).coerceAtMost(expression.length)
-                                "MENU" -> showMenu = true
-                                "SETUP", "ANGLE" -> degrees = !degrees
-                                "CLEAR" -> { expression = ""; cursor = 0; result = "0"; message = "Cleared" }
-                                "DEL" -> removeBeforeCursor()
-                                "EQUALS" -> evaluate()
-                                "ANS" -> insert(CalculatorEngine.format(answer))
-                                "OPEN" -> insert("(")
-                                "CLOSE" -> insert(")")
-                                "SQUARE" -> insert(if (shifted) "sqrt(" else "^2")
-                                "POWER" -> insert("^")
+                                "SHIFT" -> shifted = !shifted
+                                "VARIABLE" -> insert("x")
+                                "FUNCTION" -> showInfo("Function", "Function memory and graphing will be added in a later phase.")
+                                "CATALOG" -> showInfo("Math Catalog", "Available now: sin, cos, tan, log, ln, √, π, e, factorial and powers.")
+                                "TOOLS" -> showInfo("Tools", "Angle unit: ${if (degrees) "Degree" else "Radian"}. Settings and calculation history will be expanded.")
+                                "X" -> insert("x")
+                                "FRACTION" -> insert("()/()")
                                 "SQRT" -> insert("sqrt(")
-                                "RECIPROCAL" -> insert("^(-1)")
-                                "SIN", "COS", "TAN", "LOG", "LN" -> {
-                                    val function = if (shifted && key.action in listOf("SIN", "COS", "TAN")) "a${key.action.lowercase()}" else key.action.lowercase()
+                                "POWER" -> insert("^")
+                                "SQUARE" -> insert(if (shifted) "sqrt(" else "^2")
+                                "LOG" -> insert(if (shifted) "ln(" else "log(")
+                                "ANS" -> insert(CalculatorEngine.format(answer))
+                                "SIN", "COS", "TAN" -> {
+                                    val function = if (shifted) "a${key.action.lowercase()}" else key.action.lowercase()
                                     insert("$function(")
                                 }
-                                "FACT" -> insert("!")
-                                "DIVIDE" -> insert("÷")
-                                "MULTIPLY" -> insert("×")
-                                "MINUS" -> insert("−")
-                                "PLUS" -> insert("+")
+                                "OPEN" -> insert("(")
+                                "CLOSE" -> insert(")")
                                 "PI" -> insert("π")
                                 "E" -> insert("e")
+                                "I" -> showInfo("Complex numbers", "The imaginary unit i and complex-number calculations are planned for the complex mode.")
+                                "MULTIPLY" -> insert("×")
+                                "DIVIDE" -> insert("÷")
+                                "PLUS" -> insert("+")
+                                "MINUS" -> insert("−")
                                 "DOT" -> insert(".")
-                                "EXP" -> insert("E")
-                                "MOD" -> insert("%")
-                                "SIGN" -> insert("-")
-                                "TENPOWER" -> insert("×10^")
+                                "EQUALS" -> evaluate()
                                 else -> if (key.action.length == 1 && key.action[0].isDigit()) insert(key.action)
                             }
-                            if (key.action !in listOf("SHIFT", "ALPHA", "MENU", "LEFT", "RIGHT", "SETUP", "ANGLE", "EQUALS", "CLEAR")) {
+                            if (key.action !in listOf("SHIFT", "HOME", "SETTINGS", "UP", "DOWN", "LEFT", "RIGHT", "OK", "FUNCTION", "CATALOG", "TOOLS", "I", "EQUALS")) {
                                 shifted = false
-                                alpha = false
                             }
                         },
-                        modifier = Modifier.weight(1f).height(49.dp),
-                        shape = RoundedCornerShape(13.dp),
+                        modifier = Modifier.weight(1f).height(if (rowIndex < 3) 43.dp else 47.dp),
+                        shape = RoundedCornerShape(if (key.tone == KeyTone.NUMBER) 17.dp else 12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = contentColor),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(2.dp)
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 1.dp, vertical = 2.dp)
                     ) {
-                        Text(key.label, fontSize = if (key.label.length > 5) 9.sp else 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(key.label, fontSize = if (key.label.length > 6) 8.sp else if (key.label.length > 4) 9.sp else 13.sp,
+                            fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
             }
         }
-        Text("Independent calculator engine • More ClassWiz modes coming", color = TextMuted, fontSize = 10.sp,
-            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+        Text("44-key layout • independent calculation engine", color = TextMuted, fontSize = 10.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
     }
 }
