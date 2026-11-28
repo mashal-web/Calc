@@ -23,6 +23,16 @@ class CalculatorEngineTest {
     @Test fun evaluatesImplicitMultiplicationWithParentheses() = close(12.0, "3(2+2)")
     @Test fun evaluatesImplicitMultiplicationWithFunctions() = close(1.0, "2sin(30)")
     @Test fun evaluatesConstants() = close(Math.PI * 2.0, "2*pi")
+    @Test fun evaluatesStoredVariable() {
+        assertEquals(14.0, CalculatorEngine.evaluate("2*x", variables = mapOf("x" to 7.0)), 1e-9)
+    }
+    @Test fun rejectsUnstoredVariable() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("x+2") }
+    }
+    @Test fun evaluatesCubeRootSecondaryFunction() = close(3.0, "cbrt(27)")
+    @Test fun rejectsNegativeFactorial() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("(-1)!") }
+    }
     @Test fun rejectsDivisionByZero() {
         assertThrows(ArithmeticException::class.java) { CalculatorEngine.evaluate("5/0") }
     }
