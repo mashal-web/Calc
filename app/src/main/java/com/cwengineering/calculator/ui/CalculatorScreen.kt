@@ -38,18 +38,83 @@ import androidx.compose.ui.unit.sp
 import com.cwengineering.calculator.engine.CalculatorEngine
 
 private enum class KeyStyle { Number, Function, Operator, Utility, Accent, Danger }
-private data class CalcKey(val label: String, val action: String, val style: KeyStyle)
+private data class CalcKey(
+    val label: String,
+    val action: String,
+    val style: KeyStyle,
+    val secondary: String? = null,
+    val secondaryAction: String? = null
+)
 
 private val keyRows = listOf(
-    listOf(CalcKey("SHIFT", "SHIFT", KeyStyle.Utility), CalcKey("ALPHA", "ALPHA", KeyStyle.Utility), CalcKey("MENU", "MENU", KeyStyle.Utility), CalcKey("SETUP", "SETUP", KeyStyle.Utility), CalcKey("ON", "ON", KeyStyle.Danger)),
-    listOf(CalcKey("▲", "UP", KeyStyle.Utility), CalcKey("◀", "LEFT", KeyStyle.Utility), CalcKey("OK", "OK", KeyStyle.Accent), CalcKey("▶", "RIGHT", KeyStyle.Utility), CalcKey("▼", "DOWN", KeyStyle.Utility)),
-    listOf(CalcKey("x", "X", KeyStyle.Function), CalcKey("□/□", "FRACTION", KeyStyle.Function), CalcKey("√", "SQRT", KeyStyle.Function), CalcKey("x²", "SQUARE", KeyStyle.Function), CalcKey("xʸ", "POWER", KeyStyle.Function)),
-    listOf(CalcKey("sin", "SIN", KeyStyle.Function), CalcKey("cos", "COS", KeyStyle.Function), CalcKey("tan", "TAN", KeyStyle.Function), CalcKey("log", "LOG", KeyStyle.Function), CalcKey("ln", "LN", KeyStyle.Function)),
-    listOf(CalcKey("(", "OPEN", KeyStyle.Utility), CalcKey(")", "CLOSE", KeyStyle.Utility), CalcKey("π", "PI", KeyStyle.Function), CalcKey("e", "E", KeyStyle.Function), CalcKey("!", "FACT", KeyStyle.Function)),
-    listOf(CalcKey("7", "7", KeyStyle.Number), CalcKey("8", "8", KeyStyle.Number), CalcKey("9", "9", KeyStyle.Number), CalcKey("DEL", "DEL", KeyStyle.Danger), CalcKey("AC", "CLEAR", KeyStyle.Danger)),
-    listOf(CalcKey("4", "4", KeyStyle.Number), CalcKey("5", "5", KeyStyle.Number), CalcKey("6", "6", KeyStyle.Number), CalcKey("×", "MULTIPLY", KeyStyle.Operator), CalcKey("÷", "DIVIDE", KeyStyle.Operator)),
-    listOf(CalcKey("1", "1", KeyStyle.Number), CalcKey("2", "2", KeyStyle.Number), CalcKey("3", "3", KeyStyle.Number), CalcKey("+", "PLUS", KeyStyle.Operator), CalcKey("−", "MINUS", KeyStyle.Operator)),
-    listOf(CalcKey("0", "0", KeyStyle.Number), CalcKey(".", "DOT", KeyStyle.Number), CalcKey("Ans", "ANS", KeyStyle.Utility), CalcKey("%", "PERCENT", KeyStyle.Function), CalcKey("EXE", "EQUALS", KeyStyle.Accent))
+    listOf(
+        CalcKey("ON", "ON", KeyStyle.Danger),
+        CalcKey("HOME", "HOME", KeyStyle.Utility),
+        CalcKey("", "EMPTY", KeyStyle.Utility),
+        CalcKey("↑", "UP", KeyStyle.Utility),
+        CalcKey("", "EMPTY", KeyStyle.Utility),
+        CalcKey("PAGE UP", "PAGE_UP", KeyStyle.Utility)
+    ),
+    listOf(
+        CalcKey("SETTINGS", "SETTINGS", KeyStyle.Utility),
+        CalcKey("BACK", "BACK", KeyStyle.Utility),
+        CalcKey("←", "LEFT", KeyStyle.Utility),
+        CalcKey("OK", "OK", KeyStyle.Accent),
+        CalcKey("→", "RIGHT", KeyStyle.Utility),
+        CalcKey("PAGE DOWN", "PAGE_DOWN", KeyStyle.Utility)
+    ),
+    listOf(
+        CalcKey("SHIFT", "SHIFT", KeyStyle.Utility),
+        CalcKey("VAR", "VAR", KeyStyle.Utility),
+        CalcKey("FUN", "FUN", KeyStyle.Utility),
+        CalcKey("↓", "DOWN", KeyStyle.Utility),
+        CalcKey("CATALOG", "CATALOG", KeyStyle.Utility),
+        CalcKey("TOOLS", "TOOLS", KeyStyle.Utility)
+    ),
+    listOf(
+        CalcKey("x", "X", KeyStyle.Function, "QR", "QR"),
+        CalcKey("□/□", "FRACTION", KeyStyle.Function),
+        CalcKey("√", "SQRT", KeyStyle.Function, "∛", "CBRT"),
+        CalcKey("x^□", "POWER", KeyStyle.Function, "x⁻¹", "RECIPROCAL"),
+        CalcKey("x²", "SQUARE", KeyStyle.Function, "log", "LOG"),
+        CalcKey("log□", "LOG_BASE", KeyStyle.Function, "ln", "LN")
+    ),
+    listOf(
+        CalcKey("Ans", "ANS", KeyStyle.Utility),
+        CalcKey("sin", "SIN", KeyStyle.Function, "sin⁻¹", "ASIN"),
+        CalcKey("cos", "COS", KeyStyle.Function, "cos⁻¹", "ACOS"),
+        CalcKey("tan", "TAN", KeyStyle.Function, "tan⁻¹", "ATAN"),
+        CalcKey("(", "OPEN", KeyStyle.Utility, "=", "EQUALS"),
+        CalcKey(")", "CLOSE", KeyStyle.Utility, ",", "COMMA")
+    ),
+    listOf(
+        CalcKey("7", "7", KeyStyle.Number, "π", "PI"),
+        CalcKey("8", "8", KeyStyle.Number, "e", "E"),
+        CalcKey("9", "9", KeyStyle.Number, "i", "I"),
+        CalcKey("C", "CLEAR", KeyStyle.Danger, "INS", "INSERT"),
+        CalcKey("AC", "ALL_CLEAR", KeyStyle.Danger, "OFF", "OFF")
+    ),
+    listOf(
+        CalcKey("4", "4", KeyStyle.Number, "A", "A"),
+        CalcKey("5", "5", KeyStyle.Number, "B", "B"),
+        CalcKey("6", "6", KeyStyle.Number, "C", "C"),
+        CalcKey("×", "MULTIPLY", KeyStyle.Operator),
+        CalcKey("÷", "DIVIDE", KeyStyle.Operator)
+    ),
+    listOf(
+        CalcKey("1", "1", KeyStyle.Number, "D", "D"),
+        CalcKey("2", "2", KeyStyle.Number, "E", "E"),
+        CalcKey("3", "3", KeyStyle.Number, "F", "F"),
+        CalcKey("+", "PLUS", KeyStyle.Operator, "°′″", "DMS"),
+        CalcKey("−", "MINUS", KeyStyle.Operator, "(−)", "NEGATE")
+    ),
+    listOf(
+        CalcKey("0", "0", KeyStyle.Number, "X", "X"),
+        CalcKey(".", "DOT", KeyStyle.Number, "Y", "Y"),
+        CalcKey("×10", "SCI_NOTATION", KeyStyle.Number, "Z", "Z"),
+        CalcKey("FORMAT", "FORMAT", KeyStyle.Utility),
+        CalcKey("EX", "EQUALS", KeyStyle.Accent, "≈", "APPROX")
+    )
 )
 
 private val Deep = Color(0xFF090E1C)
@@ -75,6 +140,7 @@ fun CalculatorScreen() {
     var message by remember { mutableStateOf("Ready") }
     var showHistory by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
+    var historyIndex by remember { mutableStateOf(-1) }
     val history = remember { mutableStateListOf<Pair<String, String>>() }
 
     fun insert(value: String) {
@@ -94,6 +160,7 @@ fun CalculatorScreen() {
             answer = CalculatorEngine.evaluate(normalized, degrees, mapOf("x" to variableX))
             result = CalculatorEngine.format(answer)
             history.add(0, expression to result)
+            historyIndex = -1
             if (history.size > 30) history.removeAt(history.lastIndex)
             message = "Calculated"
         } catch (e: Exception) {
@@ -111,31 +178,66 @@ fun CalculatorScreen() {
         when (action) {
             "SHIFT" -> { shifted = !shifted; message = if (shifted) "Secondary functions enabled" else "Primary functions" }
             "ALPHA" -> { alpha = !alpha; message = if (alpha) "Variable mode" else "Normal mode" }
-            "MENU" -> showMenu = true
-            "SETUP" -> { degrees = !degrees; message = if (degrees) "Degree mode" else "Radian mode" }
-            "ON", "CLEAR" -> clear()
+            "HOME", "VAR", "FUN", "CATALOG", "TOOLS", "QR" -> showMenu = true
+            "SETTINGS" -> { degrees = !degrees; message = if (degrees) "Degree mode" else "Radian mode" }
+            "ON", "CLEAR", "ALL_CLEAR" -> clear()
+            "BACK", "DEL" -> deleteBefore()
             "LEFT" -> cursor = (cursor - 1).coerceAtLeast(0)
             "RIGHT" -> cursor = (cursor + 1).coerceAtMost(expression.length)
-            "UP" -> if (history.isNotEmpty()) { expression = history.first().first; cursor = expression.length; message = "Previous calculation" }
-            "DOWN" -> { expression = ""; cursor = 0 }
-            "OK", "EQUALS" -> evaluate()
+            "UP", "PAGE_UP" -> {
+                if (history.isNotEmpty()) {
+                    historyIndex = (historyIndex + 1).coerceAtMost(history.lastIndex)
+                    expression = history[historyIndex].first
+                    cursor = expression.length
+                    message = "History: older calculation"
+                }
+            }
+            "DOWN", "PAGE_DOWN" -> {
+                if (historyIndex > 0) {
+                    historyIndex--
+                    expression = history[historyIndex].first
+                    cursor = expression.length
+                    message = "History: newer calculation"
+                } else if (historyIndex == 0) {
+                    historyIndex = -1
+                    expression = ""
+                    cursor = 0
+                    message = "Current entry"
+                }
+            }
+            "OK", "EQUALS", "APPROX" -> evaluate()
             "X" -> if (alpha) { variableX = answer; message = "Stored Ans in X" } else insert("x")
+            "PI" -> insert("π")
+            "E" -> insert("e")
+            "I" -> { insert("i"); message = "Complex numbers are not supported yet" }
+            "INSERT" -> message = "Insert mode"
+            "OFF" -> message = "Power off is unavailable in the app"
+            "A", "B", "C", "D", "E", "F", "Y", "Z" -> { insert(action.lowercase()); message = "Variable $action inserted; storage is not configured" }
+            "DMS" -> message = "Degree-minute-second conversion selected"
+            "NEGATE" -> insert("(-")
             "FRACTION" -> {
                 insert("()/()")
                 cursor = (cursor - 4).coerceAtLeast(0)
             }
-            "SQRT" -> insert(if (shifted) "cbrt(" else "sqrt(")
+            "SQRT" -> insert("sqrt(")
+            "CBRT" -> insert("cbrt(")
             "SQUARE" -> insert("^2")
             "POWER" -> insert("^")
-            "SIN" -> insert(if (shifted) "asin(" else "sin(")
-            "COS" -> insert(if (shifted) "acos(" else "cos(")
-            "TAN" -> insert(if (shifted) "atan(" else "tan(")
-            "LOG" -> insert(if (shifted) "10^(" else "log(")
-            "LN" -> insert(if (shifted) "exp(" else "ln(")
+            "RECIPROCAL" -> insert("^(-1)")
+            "SIN" -> insert("sin(")
+            "COS" -> insert("cos(")
+            "TAN" -> insert("tan(")
+            "ASIN" -> insert("asin(")
+            "ACOS" -> insert("acos(")
+            "ATAN" -> insert("atan(")
+            "LOG" -> insert("log(")
+            "LOG_BASE" -> insert("log(")
+            "LN" -> insert("ln(")
+            "COMMA" -> insert(",")
+            "SCI_NOTATION" -> insert("×10^")
+            "FORMAT" -> message = "Standard result format"
             "OPEN" -> insert("(")
             "CLOSE" -> insert(")")
-            "PI" -> insert("π")
-            "E" -> insert("e")
             "FACT" -> insert("!")
             "PERCENT" -> insert("%")
             "ANS" -> insert(CalculatorEngine.format(answer))
@@ -147,10 +249,8 @@ fun CalculatorScreen() {
             "DOT" -> insert(".")
             else -> if (action.length == 1 && action[0].isDigit()) insert(action)
         }
-        if (action !in listOf("SHIFT", "ALPHA", "MENU", "SETUP", "UP", "DOWN", "LEFT", "RIGHT")) {
-            shifted = false
-            alpha = false
-        }
+        if (action != "SHIFT") shifted = false
+        alpha = false
     }
 
     if (showMenu) {
@@ -232,7 +332,7 @@ fun CalculatorScreen() {
         }
 
         keyRows.forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 row.forEach { key ->
                     val bg = when (key.style) {
                         KeyStyle.Number -> Color(0xFF283653)
@@ -250,14 +350,24 @@ fun CalculatorScreen() {
                         KeyStyle.Danger -> Pink
                     }
                     Box(
-                        Modifier.weight(1f).height(if (rowIndex < 2) 42.dp else 48.dp)
-                            .clip(RoundedCornerShape(if (key.style == KeyStyle.Number) 15.dp else 12.dp))
-                            .background(bg)
-                            .border(1.dp, Color.White.copy(alpha = if (key.style == KeyStyle.Number) .07f else .035f), RoundedCornerShape(12.dp))
-                            .clickable { handle(key.action) },
+                        Modifier.weight(1f).height(if (rowIndex < 3) 38.dp else 48.dp)
+                            .clip(RoundedCornerShape(if (key.style == KeyStyle.Number) 13.dp else 10.dp))
+                            .background(if (key.action == "EMPTY") Color.Transparent else bg)
+                            .then(if (key.action == "EMPTY") Modifier else Modifier.border(1.dp, Color.White.copy(alpha = if (key.style == KeyStyle.Number) .07f else .035f), RoundedCornerShape(10.dp)))
+                            .clickable(enabled = key.action != "EMPTY") {
+                                val selected = if (shifted && key.secondaryAction != null) key.secondaryAction else key.action
+                                handle(selected)
+                            },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(key.label, color = fg, fontSize = if (key.label.length > 4) 10.sp else 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                        if (key.label.isNotEmpty()) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                Text(key.label, color = fg, fontSize = if (key.label.length > 5) 8.sp else if (rowIndex < 3) 10.sp else 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1)
+                                if (key.secondary != null) {
+                                    Text(key.secondary, color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
+                                }
+                            }
+                        }
                     }
                 }
             }
