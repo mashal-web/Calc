@@ -38,9 +38,9 @@ private val keypad = listOf(
     listOf(CalcKey("ON", "ON", KeyTone.WARNING), CalcKey("HOME", "HOME", KeyTone.SYSTEM), CalcKey("SETTINGS", "SETTINGS", KeyTone.SYSTEM)),
     listOf(CalcKey("▲", "UP", KeyTone.SYSTEM), CalcKey("◀", "LEFT", KeyTone.SYSTEM), CalcKey("OK", "OK", KeyTone.ACCENT), CalcKey("▶", "RIGHT", KeyTone.SYSTEM), CalcKey("▼", "DOWN", KeyTone.SYSTEM)),
     listOf(CalcKey("SHIFT", "SHIFT", KeyTone.WARNING), CalcKey("VARIABLE", "VARIABLE", KeyTone.SYSTEM), CalcKey("f(x)", "FUNCTION", KeyTone.FUNCTION), CalcKey("CATALOG", "CATALOG", KeyTone.FUNCTION), CalcKey("TOOLS", "TOOLS", KeyTone.SYSTEM)),
-    listOf(CalcKey("x", "X", KeyTone.FUNCTION), CalcKey("□/□", "FRACTION", KeyTone.FUNCTION), CalcKey("√", "SQRT", KeyTone.FUNCTION), CalcKey("xʸ", "POWER", KeyTone.FUNCTION), CalcKey("x²", "SQUARE", KeyTone.FUNCTION)),
+    listOf(CalcKey("x", "X", KeyTone.FUNCTION), CalcKey("□/□", "FRACTION", KeyTone.FUNCTION), CalcKey("√", "SQRT", KeyTone.FUNCTION), CalcKey("xʸ", "POWER", KeyTone.FUNCTION), CalcKey("DEL", "DEL", KeyTone.WARNING)),
     listOf(CalcKey("log", "LOG", KeyTone.FUNCTION), CalcKey("Ans", "ANS", KeyTone.SYSTEM), CalcKey("sin", "SIN", KeyTone.FUNCTION), CalcKey("cos", "COS", KeyTone.FUNCTION), CalcKey("tan", "TAN", KeyTone.FUNCTION)),
-    listOf(CalcKey("(", "OPEN", KeyTone.SYSTEM), CalcKey(")", "CLOSE", KeyTone.SYSTEM), CalcKey("π", "PI", KeyTone.FUNCTION), CalcKey("e", "E", KeyTone.FUNCTION), CalcKey("i", "I", KeyTone.FUNCTION)),
+    listOf(CalcKey("(", "OPEN", KeyTone.SYSTEM), CalcKey(")", "CLOSE", KeyTone.SYSTEM), CalcKey("π", "PI", KeyTone.FUNCTION), CalcKey("e", "E", KeyTone.FUNCTION), CalcKey("AC", "CLEAR", KeyTone.WARNING)),
     listOf(CalcKey("7", "7", KeyTone.NUMBER), CalcKey("8", "8", KeyTone.NUMBER), CalcKey("9", "9", KeyTone.NUMBER), CalcKey("×", "MULTIPLY", KeyTone.OPERATOR), CalcKey("÷", "DIVIDE", KeyTone.OPERATOR)),
     listOf(CalcKey("4", "4", KeyTone.NUMBER), CalcKey("5", "5", KeyTone.NUMBER), CalcKey("6", "6", KeyTone.NUMBER), CalcKey("+", "PLUS", KeyTone.OPERATOR), CalcKey("−", "MINUS", KeyTone.OPERATOR)),
     listOf(CalcKey("1", "1", KeyTone.NUMBER), CalcKey("2", "2", KeyTone.NUMBER), CalcKey("3", "3", KeyTone.NUMBER), CalcKey("0", "0", KeyTone.NUMBER), CalcKey(".", "DOT", KeyTone.NUMBER), CalcKey("EXE", "EQUALS", KeyTone.ACCENT))
@@ -150,12 +150,12 @@ fun CalculatorScreen() {
                                 "LEFT" -> cursor = (cursor - 1).coerceAtLeast(0)
                                 "RIGHT" -> cursor = (cursor + 1).coerceAtMost(expression.length)
                                 "SHIFT" -> shifted = !shifted
-                                "VARIABLE" -> insert("x")
+                                "VARIABLE" -> showInfo("Variables", "Variable storage and recall are planned for the next calculation-engine phase.")
                                 "FUNCTION" -> showInfo("Function", "Function memory and graphing will be added in a later phase.")
                                 "CATALOG" -> showInfo("Math Catalog", "Available now: sin, cos, tan, log, ln, √, π, e, factorial and powers.")
                                 "TOOLS" -> showInfo("Tools", "Angle unit: ${if (degrees) "Degree" else "Radian"}. Settings and calculation history will be expanded.")
-                                "X" -> insert("x")
-                                "FRACTION" -> insert("()/()")
+                                "X" -> showInfo("Variable x", "Variable entry and assignment are planned for the next calculation-engine phase.")
+                                "FRACTION" -> insertFractionTemplate()
                                 "SQRT" -> insert("sqrt(")
                                 "POWER" -> insert("^")
                                 "SQUARE" -> insert(if (shifted) "sqrt(" else "^2")
@@ -169,7 +169,7 @@ fun CalculatorScreen() {
                                 "CLOSE" -> insert(")")
                                 "PI" -> insert("π")
                                 "E" -> insert("e")
-                                "I" -> showInfo("Complex numbers", "The imaginary unit i and complex-number calculations are planned for the complex mode.")
+                                "CLEAR" -> { expression = ""; cursor = 0; result = "0"; message = "Cleared" }\n                                "DEL" -> removeBeforeCursor()
                                 "MULTIPLY" -> insert("×")
                                 "DIVIDE" -> insert("÷")
                                 "PLUS" -> insert("+")
@@ -178,7 +178,7 @@ fun CalculatorScreen() {
                                 "EQUALS" -> evaluate()
                                 else -> if (key.action.length == 1 && key.action[0].isDigit()) insert(key.action)
                             }
-                            if (key.action !in listOf("SHIFT", "HOME", "SETTINGS", "UP", "DOWN", "LEFT", "RIGHT", "OK", "FUNCTION", "CATALOG", "TOOLS", "I", "EQUALS")) {
+                            if (key.action !in listOf("SHIFT", "HOME", "SETTINGS", "UP", "DOWN", "LEFT", "RIGHT", "OK", "FUNCTION", "CATALOG", "TOOLS", "EQUALS", "CLEAR", "DEL", "VARIABLE", "X")) {
                                 shifted = false
                             }
                         },
