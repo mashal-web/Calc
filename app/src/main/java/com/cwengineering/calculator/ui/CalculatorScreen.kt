@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -362,13 +363,11 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 if (shifted) Text("  SHIFT", color = gold, fontSize = 10.sp)
                 if (alpha) Text("  ALPHA", color = pink, fontSize = 10.sp)
             }
-            Text(
-                naturalize(if (expression.isEmpty()) "0" else expression).let {
-                    if (expression.isEmpty()) it else it.substring(0, cursor.coerceIn(0, it.length)) + "│" + it.substring(cursor.coerceIn(0, it.length))
-                },
-                Modifier.fillMaxWidth().padding(top = 10.dp),
-                color = white, fontSize = 25.sp, textAlign = TextAlign.End, maxLines = 3,
-                fontWeight = FontWeight.Medium
+            NaturalExpressionDisplay(
+                expression = expression,
+                cursor = cursor,
+                color = white,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Text("▏", color = aqua, fontSize = 13.sp)
@@ -435,3 +434,60 @@ private fun naturalize(source: String): String = source
     .replace("^(-1)", "⁻¹")
     .replace("*", "×")
     .replace("/", "÷")
+
+
+@Composable
+private fun NaturalExpressionDisplay(
+    expression: String,
+    cursor: Int,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    val source = expression.ifEmpty { "0" }
+    val fraction = Regex("""\\(([^()]*)\\)/\\(([^()]*)\\)""").find(source)
+    if (fraction == null) {
+        val shown = naturalize(source)
+        val position = cursor.coerceIn(0, shown.length)
+        Text(
+            shown.substring(0, position) + if (expression.isEmpty()) "" else "│" + shown.substring(position),
+            modifier = modifier,
+            color = color,
+            fontSize = 25.sp,
+            textAlign = TextAlign.End,
+            maxLines = 3,
+            fontWeight = FontWeight.Medium
+        )
+    } else {
+        val match = fraction.range
+        val before = naturalize(source.substring(0, match.first))
+        val numerator = fraction.groupValues[1]
+        val denominator = fraction.groupValues[2]
+        val after = naturalize(source.substring(match.last + 1))
+        val localCursor = cursor - match.first
+        val numeratorCursor = localCursor in 1..(numerator.length + 1)
+        val denominatorCursor = localCursor > numerator.length + 3
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (before.isNotEmpty()) Text(before, color = color, fontSize = 25.sp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    naturalize(numerator) + if (numeratorCursor) "│" else "",
+                    color = color,
+                    fontSize = 18.sp,
+                    textAlign = TextAlign.Center
+                )
+                Box(Modifier.width(64.dp).height(1.dp).background(color.copy(alpha = .75f)))
+                Text(
+                    naturalize(denominator) + if (denominatorCursor) "│" else "",
+                    color = color,
+                    fontSize = 18.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
+            if (after.isNotEmpty()) Text(after, color = color, fontSize = 25.sp)
+        }
+    }
+}
