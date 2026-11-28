@@ -388,18 +388,20 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 740.dp
         val veryCompact = maxHeight < 650.dp
+        val narrow = maxWidth < 360.dp
+        val horizontalInset = if (narrow) 4.dp else if (compact) 6.dp else 10.dp
         Column(
         Modifier.fillMaxSize().background(if (darkTheme) Brush.verticalGradient(listOf(Color(0xFF111A34), deep, Color(0xFF10172C))) else Brush.verticalGradient(listOf(Color(0xFFF7F8FB), deep, Color(0xFFE8ECF3))))
-            .verticalScroll(rememberScrollState()).padding(horizontal = if (compact) 6.dp else 10.dp, vertical = if (compact) 4.dp else 8.dp),
+            .verticalScroll(rememberScrollState()).padding(horizontal = horizontalInset, vertical = if (compact) 4.dp else 8.dp),
         verticalArrangement = Arrangement.spacedBy(if (veryCompact) 4.dp else if (compact) 6.dp else 9.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("CALVORA", color = white, fontSize = if (compact) 19.sp else 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                Text("CALVORA", color = white, fontSize = if (narrow) 17.sp else if (compact) 19.sp else 23.sp, fontWeight = FontWeight.Black, letterSpacing = if (narrow) 2.sp else 3.sp)
                 Text("SCIENTIFIC CALCULATOR", color = muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
             }
-            Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showHistory = true }.padding(horizontal = 10.dp, vertical = 9.dp)) { Text("HISTORY", color = aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
-            Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showSettings = true }.padding(horizontal = 10.dp, vertical = 9.dp)) { Text(if (darkTheme) "DARK" else "LIGHT", color = aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+            Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showHistory = true }.padding(horizontal = if (narrow) 6.dp else 10.dp, vertical = if (compact) 7.dp else 9.dp)) { Text("HISTORY", color = aqua, fontSize = if (narrow) 8.sp else 10.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+            Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showSettings = true }.padding(horizontal = if (narrow) 6.dp else 10.dp, vertical = if (compact) 7.dp else 9.dp)) { Text(if (darkTheme) "DARK" else "LIGHT", color = aqua, fontSize = if (narrow) 8.sp else 10.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
         }
 
         Column(
@@ -427,7 +429,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         }
 
         keyRows.forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (narrow) 2.dp else if (compact) 3.dp else 5.dp)) {
                 row.forEach { key ->
                     val bg = when (key.style) {
                         KeyStyle.Number -> if (darkTheme) Color(0xFF283653) else Color(0xFFE1E6EF)
@@ -457,9 +459,9 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                     ) {
                         if (key.label.isNotEmpty()) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(key.label, color = fg, fontSize = if (key.label.length > 5) { if (compact) 7.sp else 8.sp } else if (rowIndex < 3) { if (compact) 8.sp else 10.sp } else { if (compact) 12.sp else 14.sp }, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1)
+                                Text(key.label, color = fg, fontSize = if (key.label.length > 5) { if (narrow) 6.sp else if (compact) 7.sp else 8.sp } else if (rowIndex < 3) { if (narrow) 7.sp else if (compact) 8.sp else 10.sp } else { if (narrow) 10.sp else if (compact) 12.sp else 14.sp }, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1)
                                 if (key.secondary != null) {
-                                    Text(key.secondary, color = gold, fontSize = if (compact) 6.sp else 8.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
+                                    Text(key.secondary, color = gold, fontSize = if (narrow) 5.sp else if (compact) 6.sp else 8.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
                                 }
                             }
                         }
