@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -133,6 +134,8 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var showHistory by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var activeMenu by remember { mutableStateOf("HOME") }
+    val variableMemory = remember { mutableStateMapOf<String, Double>() }
     var historyIndex by remember { mutableStateOf(-1) }
     val history = remember { mutableStateListOf<Pair<String, String>>() }
 
@@ -160,7 +163,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     fun evaluate() {
         try {
             val normalized = expression.replace("×", "*").replace("÷", "/").replace("−", "-")
-            answer = CalculatorEngine.evaluate(normalized, degrees, mapOf("x" to variableX))
+            answer = CalculatorEngine.evaluate(normalized, degrees, variableMemory.toMap() + ("x" to variableX))
             result = CalculatorEngine.format(answer)
             history.add(0, expression to result)
             historyIndex = -1
@@ -181,7 +184,10 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         when (action) {
             "SHIFT" -> { shifted = !shifted; message = if (shifted) "Secondary functions enabled" else "Primary functions" }
             "ALPHA" -> { alpha = !alpha; message = if (alpha) "Variable mode" else "Normal mode" }
-            "HOME", "VAR", "FUN", "CATALOG", "TOOLS", "QR" -> showMenu = true
+            "HOME", "VAR", "FUN", "CATALOG", "TOOLS", "QR" -> {
+                activeMenu = action
+                showMenu = true
+            }
             "SETTINGS" -> showSettings = true
             "ON", "ALL_CLEAR" -> clear()
             "CLEAR" -> {
@@ -227,7 +233,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             "ALPHA_A", "ALPHA_B", "ALPHA_C", "ALPHA_D", "ALPHA_E", "ALPHA_F", "ALPHA_Y", "ALPHA_Z" -> {
                 val variable = action.removePrefix("ALPHA_").lowercase()
                 insert(variable)
-                message = "Variable $variable inserted; storage is not configured"
+                message = if (variableMemory.containsKey(variable)) "Variable $variable recalled" else "Variable $variable has no stored value"
             }
             "DMS" -> message = "Degree-minute-second conversion selected"
             "NEGATE" -> insert("(-")
@@ -247,7 +253,10 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             "ACOS" -> insert("acos(")
             "ATAN" -> insert("atan(")
             "LOG" -> insert("log(")
-            "LOG_BASE" -> insert("log(,)")
+            "LOG_BASE" -> {
+                insert("log(,)")
+                cursor = (cursor - 2).coerceAtLeast(0)
+            }
             "LN" -> insert("ln(")
             "COMMA" -> insert(",")
             "SCI_NOTATION" -> insert("×10^")
