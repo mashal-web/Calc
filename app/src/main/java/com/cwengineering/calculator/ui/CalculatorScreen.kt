@@ -68,6 +68,11 @@ fun CalculatorScreen() {
             cursor--
         }
     }
+    fun insertFractionTemplate() {
+        insert("()/()")
+        cursor = (cursor - 4).coerceAtLeast(0)
+    }
+
     fun evaluate() {
         try {
             val normalized = expression.replace("×", "*").replace("÷", "/").replace("−", "-")
