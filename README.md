@@ -1,6 +1,8 @@
 # Calc — ClassWiz-inspired scientific calculator
 
-A native Android scientific calculator with an original colorful interface inspired by the Casio fx-991CW form factor. The app is written in Kotlin with Jetpack Compose and uses an independent expression evaluator.\n\n**Author:** Emir Durrani
+A native Android scientific calculator with an original colorful interface inspired by the Casio fx-991CW form factor. The app is written in Kotlin with Jetpack Compose and uses an independent expression evaluator.
+
+**Author:** Emir Durrani
 
 ## Current foundation
 
