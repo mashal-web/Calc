@@ -164,20 +164,29 @@ private class Parser(
             "sin" -> sin(first * angle)
             "cos" -> cos(first * angle)
             "tan" -> tan(first * angle)
-            "asin" -> asin(first) / angle
-            "acos" -> acos(first) / angle
+            "asin" -> { requireDomain(first in -1.0..1.0, "asin input must be between -1 and 1"); asin(first) / angle }
+            "acos" -> { requireDomain(first in -1.0..1.0, "acos input must be between -1 and 1"); acos(first) / angle }
             "atan" -> atan(first) / angle
             "sinh" -> sinh(first)
             "cosh" -> cosh(first)
             "tanh" -> tanh(first)
             "asinh" -> ln(first + sqrt(first * first + 1.0)) / angle
-            "acosh" -> ln(first + sqrt(first * first - 1.0)) / angle
-            "atanh" -> (0.5 * ln((1.0 + first) / (1.0 - first))) / angle
-            "sqrt" -> sqrt(first)
+            "acosh" -> { requireDomain(first >= 1.0, "acosh input must be at least 1"); ln(first + sqrt(first * first - 1.0)) / angle }
+            "atanh" -> { requireDomain(first > -1.0 && first < 1.0, "atanh input must be between -1 and 1"); (0.5 * ln((1.0 + first) / (1.0 - first))) / angle }
+            "sqrt" -> { requireDomain(first >= 0.0, "Square root requires a non-negative value"); sqrt(first) }
             "cbrt" -> cbrt(first)
             "abs" -> abs(first)
-            "log" -> if (second == null) log10(first) else ln(second) / ln(first)
-            "ln" -> ln(first)
+            "log" -> {
+                if (second == null) {
+                    requireDomain(first > 0.0, "Logarithm requires a positive value")
+                    log10(first)
+                } else {
+                    requireDomain(first > 0.0 && first != 1.0, "Logarithm base must be positive and cannot be 1")
+                    requireDomain(second > 0.0, "Logarithm requires a positive value")
+                    ln(second) / ln(first)
+                }
+            }
+            "ln" -> { requireDomain(first > 0.0, "Natural logarithm requires a positive value"); ln(first) }
             "exp" -> exp(first)
             "floor" -> floor(first)
             "ceil" -> ceil(first)
@@ -187,6 +196,10 @@ private class Parser(
             "max" -> second?.let { max(first, it) } ?: fail("max requires two arguments")
             else -> fail("Unknown function: $name")
         }
+    }
+
+    private fun requireDomain(condition: Boolean, message: String) {
+        if (!condition) fail(message)
     }
 
     private fun whitespace() { while (index < source.length && source[index].isWhitespace()) index++ }
