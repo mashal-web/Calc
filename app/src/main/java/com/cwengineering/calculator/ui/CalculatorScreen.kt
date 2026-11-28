@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -207,9 +206,7 @@ fun CalculatorScreen() {
                 Text("CALC", color = White, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                 Text("SCIENTIFIC  /  V2", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
             }
-            Surface(color = Glass, shape = RoundedCornerShape(50), onClick = { showHistory = true }) {
-                Text("HISTORY  ↗", Modifier.padding(horizontal = 12.dp, vertical = 9.dp), color = Aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            }
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Glass).clickable { showHistory = true }.padding(horizontal = 12.dp, vertical = 9.dp)) { Text("HISTORY", color = Aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
         }
 
         Column(
