@@ -95,23 +95,23 @@ private val keyRows = listOf(
         CalcKey("AC", "ALL_CLEAR", KeyStyle.Danger, "OFF", "OFF")
     ),
     listOf(
-        CalcKey("4", "4", KeyStyle.Number, "A", "A"),
-        CalcKey("5", "5", KeyStyle.Number, "B", "B"),
-        CalcKey("6", "6", KeyStyle.Number, "C", "C"),
+        CalcKey("4", "4", KeyStyle.Number, "A", "ALPHA_A"),
+        CalcKey("5", "5", KeyStyle.Number, "B", "ALPHA_B"),
+        CalcKey("6", "6", KeyStyle.Number, "C", "ALPHA_C"),
         CalcKey("×", "MULTIPLY", KeyStyle.Operator),
         CalcKey("÷", "DIVIDE", KeyStyle.Operator)
     ),
     listOf(
-        CalcKey("1", "1", KeyStyle.Number, "D", "D"),
-        CalcKey("2", "2", KeyStyle.Number, "E", "E"),
-        CalcKey("3", "3", KeyStyle.Number, "F", "F"),
+        CalcKey("1", "1", KeyStyle.Number, "D", "ALPHA_D"),
+        CalcKey("2", "2", KeyStyle.Number, "E", "ALPHA_E"),
+        CalcKey("3", "3", KeyStyle.Number, "F", "ALPHA_F"),
         CalcKey("+", "PLUS", KeyStyle.Operator, "°′″", "DMS"),
         CalcKey("−", "MINUS", KeyStyle.Operator, "(−)", "NEGATE")
     ),
     listOf(
         CalcKey("0", "0", KeyStyle.Number, "X", "X"),
-        CalcKey(".", "DOT", KeyStyle.Number, "Y", "Y"),
-        CalcKey("×10", "SCI_NOTATION", KeyStyle.Number, "Z", "Z"),
+        CalcKey(".", "DOT", KeyStyle.Number, "Y", "ALPHA_Y"),
+        CalcKey("×10", "SCI_NOTATION", KeyStyle.Number, "Z", "ALPHA_Z"),
         CalcKey("FORMAT", "FORMAT", KeyStyle.Utility),
         CalcKey("EX", "EQUALS", KeyStyle.Accent, "≈", "APPROX")
     )
@@ -212,7 +212,11 @@ fun CalculatorScreen() {
             "I" -> { insert("i"); message = "Complex numbers are not supported yet" }
             "INSERT" -> message = "Insert mode"
             "OFF" -> message = "Power off is unavailable in the app"
-            "A", "B", "C", "D", "E", "F", "Y", "Z" -> { insert(action.lowercase()); message = "Variable $action inserted; storage is not configured" }
+            "ALPHA_A", "ALPHA_B", "ALPHA_C", "ALPHA_D", "ALPHA_E", "ALPHA_F", "ALPHA_Y", "ALPHA_Z" -> {
+                val variable = action.removePrefix("ALPHA_").lowercase()
+                insert(variable)
+                message = "Variable $variable inserted; storage is not configured"
+            }
             "DMS" -> message = "Degree-minute-second conversion selected"
             "NEGATE" -> insert("(-")
             "FRACTION" -> {
@@ -241,7 +245,6 @@ fun CalculatorScreen() {
             "FACT" -> insert("!")
             "PERCENT" -> insert("%")
             "ANS" -> insert(CalculatorEngine.format(answer))
-            "DEL" -> deleteBefore()
             "MULTIPLY" -> insert("×")
             "DIVIDE" -> insert("÷")
             "PLUS" -> insert("+")
@@ -374,7 +377,7 @@ fun CalculatorScreen() {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("X = ${CalculatorEngine.format(variableX)}", color = Muted, fontSize = 10.sp)
-            Text("Tap ALPHA then x to store Ans in X", color = Muted, fontSize = 10.sp)
+            Text("SHIFT reveals each key’s secondary function", color = Muted, fontSize = 10.sp)
         }
         Spacer(Modifier.height(8.dp))
     }
