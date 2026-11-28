@@ -444,7 +444,7 @@ private fun NaturalExpressionDisplay(
     modifier: Modifier = Modifier
 ) {
     val source = expression.ifEmpty { "0" }
-    val fraction = Regex("""\\(([^()]*)\\)/\\(([^()]*)\\)""").find(source)
+    val fraction = Regex("""\(([^()]*)\)/\(([^()]*)\)""").find(source)
     if (fraction == null) {
         val shown = naturalize(source)
         val position = cursor.coerceIn(0, shown.length)
