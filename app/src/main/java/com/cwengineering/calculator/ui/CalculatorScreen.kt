@@ -304,13 +304,51 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         AlertDialog(
             onDismissRequest = { showMenu = false },
             containerColor = glass,
-            title = { Text("CALC MENU", color = white, fontWeight = FontWeight.Bold) },
+            title = { Text(activeMenu, color = white, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("SCIENTIFIC  •  DEG/RAD  •  MEMORY X  •  HISTORY", color = muted)
-                    Text("X = ${CalculatorEngine.format(variableX)}", color = aqua)
-                    Text("History entries: ${history.size}", color = muted)
-                    Text("Secondary keys: sin⁻¹, cos⁻¹, tan⁻¹, 10ˣ, eˣ, ∛x", color = muted)
+                    when (activeMenu) {
+                        "VAR" -> {
+                            Text("Store current Ans or recall a variable", color = muted)
+                            listOf("A", "B", "C", "D", "E", "F", "X", "Y", "Z").forEach { label ->
+                                val key = label.lowercase()
+                                val stored = if (key == "x") variableX else variableMemory[key]
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text(label + " = " + (stored?.let { CalculatorEngine.format(it) } ?: "—"), color = white)
+                                    TextButton(onClick = {
+                                        if (key == "x") variableX = answer else variableMemory[key] = answer
+                                        message = "Ans stored in " + label
+                                    }) { Text("STORE", color = aqua) }
+                                    TextButton(onClick = { insert(key); showMenu = false }) { Text("USE", color = aqua) }
+                                }
+                            }
+                        }
+                        "CATALOG" -> {
+                            Text("Insert a supported scientific function", color = muted)
+                            listOf("sin(", "cos(", "tan(", "asin(", "acos(", "atan(", "sqrt(", "cbrt(", "log(", "ln(", "exp(", "abs(", "sinh(", "cosh(", "tanh(").forEach { fn ->
+                                TextButton(onClick = { insert(fn); showMenu = false }) { Text(fn, color = aqua) }
+                            }
+                        }
+                        "FUN" -> {
+                            Text("Quick function entry", color = muted)
+                            listOf("sin(", "cos(", "tan(", "sqrt(", "log(", "ln(", "abs(", "exp(").forEach { fn ->
+                                TextButton(onClick = { insert(fn); showMenu = false }) { Text(fn, color = aqua) }
+                            }
+                        }
+                        "TOOLS" -> {
+                            TextButton(onClick = { degrees = !degrees; message = if (degrees) "Degree mode" else "Radian mode" }) { Text(if (degrees) "Switch to RAD" else "Switch to DEG", color = aqua) }
+                            TextButton(onClick = { showHistory = true; showMenu = false }) { Text("Open history", color = aqua) }
+                            Text("X = " + CalculatorEngine.format(variableX), color = muted)
+                            Text("History entries: " + history.size, color = muted)
+                        }
+                        "HOME" -> {
+                            Text("Calculate mode is active. Other modes will be added in later stages.", color = muted)
+                            listOf("Statistics", "Table", "Equation", "Spreadsheet", "Math Box").forEach { mode ->
+                                Text(mode + " — coming in a later stage", color = muted)
+                            }
+                        }
+                        else -> Text("QR sharing is not enabled yet.", color = muted)
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { showMenu = false }) { Text("Close", color = aqua) } }
