@@ -120,7 +120,10 @@ fun CalculatorScreen() {
             "DOWN" -> { expression = ""; cursor = 0 }
             "OK", "EQUALS" -> evaluate()
             "X" -> if (alpha) { variableX = answer; message = "Stored Ans in X" } else insert("x")
-            "FRACTION" -> insert("()/()")
+            "FRACTION" -> {
+                insert("()/()")
+                cursor = (cursor - 4).coerceAtLeast(0)
+            }
             "SQRT" -> insert(if (shifted) "cbrt(" else "sqrt(")
             "SQUARE" -> insert("^2")
             "POWER" -> insert("^")
