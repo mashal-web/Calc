@@ -1,12 +1,17 @@
 package com.cwengineering.calculator.engine
 
+import java.math.BigDecimal
+import java.util.Locale
 import kotlin.math.*
 
-/** Dependency-free scientific expression evaluator. */
+/** Small dependency-free scientific expression evaluator. */
 object CalculatorEngine {
-    fun evaluate(expression: String, degrees: Boolean = true): Double {
-        val parser = Parser(expression, degrees)
-        val value = parser.parse()
+    fun evaluate(
+        expression: String,
+        degrees: Boolean = true,
+        variables: Map<String, Double> = emptyMap()
+    ): Double {
+        val value = Parser(expression, degrees, variables).parse()
         if (!value.isFinite()) throw ArithmeticException("Result is outside the real number range")
         return value
     }
@@ -15,15 +20,20 @@ object CalculatorEngine {
         if (!value.isFinite()) return "Error"
         if (value == 0.0) return "0"
         val absolute = abs(value)
-        if (absolute >= 1e10 || absolute < 1e-8) return String.format(java.util.Locale.US, "%.8g", value)
-        return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
+        if (absolute >= 1e10 || absolute < 1e-8) return String.format(Locale.US, "%.8g", value)
+        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
     }
 }
 
-private class Parser(private val source: String, private val degrees: Boolean) {
+private class Parser(
+    private val source: String,
+    private val degrees: Boolean,
+    private val variables: Map<String, Double>
+) {
     private var index = 0
 
     fun parse(): Double {
+        if (source.isBlank()) fail("Enter an expression")
         val result = expression()
         whitespace()
         if (index != source.length) fail("Unexpected character '${source[index]}'")
@@ -69,10 +79,9 @@ private class Parser(private val source: String, private val degrees: Boolean) {
     }
 
     private fun power(): Double {
-        var value = postfix()
+        val base = postfix()
         whitespace()
-        if (take('^')) value = value.pow(unary())
-        return value
+        return if (take('^')) base.pow(unary()) else base
     }
 
     private fun postfix(): Double {
@@ -112,25 +121,25 @@ private class Parser(private val source: String, private val degrees: Boolean) {
     private fun startsPrimary(): Boolean {
         whitespace()
         if (index >= source.length) return false
-        val current = source[index]
-        return current == '(' || current == 'π' || current.isLetter() || current.isDigit() || current == '.'
+        val c = source[index]
+        return c == '(' || c == 'π' || c.isLetter() || c.isDigit() || c == '.'
     }
 
     private fun number(): Double {
         val start = index
-        var hasDigit = false
-        while (index < source.length && source[index].isDigit()) { hasDigit = true; index++ }
+        var digits = false
+        while (index < source.length && source[index].isDigit()) { digits = true; index++ }
         if (index < source.length && source[index] == '.') {
             index++
-            while (index < source.length && source[index].isDigit()) { hasDigit = true; index++ }
+            while (index < source.length && source[index].isDigit()) { digits = true; index++ }
         }
-        if (!hasDigit) fail("Invalid number")
-        if (index < source.length && (source[index] == 'e' || source[index] == 'E')) {
-            val exponentStart = index++
-            if (index < source.length && (source[index] == '+' || source[index] == '-')) index++
-            val digitsStart = index
+        if (!digits) fail("Invalid number")
+        if (index < source.length && source[index] in "eE") {
+            val exponent = index++
+            if (index < source.length && source[index] in "+-") index++
+            val digitStart = index
             while (index < source.length && source[index].isDigit()) index++
-            if (digitsStart == index) index = exponentStart
+            if (digitStart == index) index = exponent
         }
         return source.substring(start, index).toDoubleOrNull() ?: fail("Invalid number")
     }
@@ -142,36 +151,37 @@ private class Parser(private val source: String, private val degrees: Boolean) {
         val name = source.substring(start, index).lowercase()
         if (name == "pi") return PI
         if (name == "e") return E
+        if (name == "x") return variables["x"] ?: fail("Store a value in X first")
         whitespace()
         expect('(')
-        val argument = expression()
+        val arg = expression()
         whitespace()
         expect(')')
         val angle = if (degrees) PI / 180.0 else 1.0
         return when (name) {
-            "sin" -> sin(argument * angle)
-            "cos" -> cos(argument * angle)
-            "tan" -> tan(argument * angle)
-            "asin" -> asin(argument) / angle
-            "acos" -> acos(argument) / angle
-            "atan" -> atan(argument) / angle
-            "sqrt" -> sqrt(argument)
-            "cbrt" -> cbrt(argument)
-            "abs" -> abs(argument)
-            "log" -> log10(argument)
-            "ln" -> ln(argument)
-            "exp" -> exp(argument)
-            "floor" -> floor(argument)
-            "ceil" -> ceil(argument)
+            "sin" -> sin(arg * angle)
+            "cos" -> cos(arg * angle)
+            "tan" -> tan(arg * angle)
+            "asin" -> asin(arg) / angle
+            "acos" -> acos(arg) / angle
+            "atan" -> atan(arg) / angle
+            "sqrt" -> sqrt(arg)
+            "cbrt" -> cbrt(arg)
+            "abs" -> abs(arg)
+            "log" -> log10(arg)
+            "ln" -> ln(arg)
+            "exp" -> exp(arg)
+            "floor" -> floor(arg)
+            "ceil" -> ceil(arg)
             else -> fail("Unknown function: $name")
         }
     }
 
     private fun whitespace() { while (index < source.length && source[index].isWhitespace()) index++ }
-    private fun take(char: Char): Boolean {
-        if (index < source.length && source[index] == char) { index++; return true }
+    private fun take(c: Char): Boolean {
+        if (index < source.length && source[index] == c) { index++; return true }
         return false
     }
-    private fun expect(char: Char) { if (!take(char)) fail("Expected '$char'") }
+    private fun expect(c: Char) { if (!take(c)) fail("Expected '$c'") }
     private fun fail(message: String): Nothing = throw IllegalArgumentException("$message (position ${index + 1})")
 }
