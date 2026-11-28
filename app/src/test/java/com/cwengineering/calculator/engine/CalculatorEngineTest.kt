@@ -30,6 +30,13 @@ class CalculatorEngineTest {
         assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("x+2") }
     }
     @Test fun evaluatesCubeRootSecondaryFunction() = close(3.0, "cbrt(27)")
+    @Test fun evaluatesLogarithmWithCustomBase() = close(3.0, "log(2,8)")
+    @Test fun evaluatesHyperbolicFunctions() = close(kotlin.math.sinh(1.0), "sinh(1)", false)
+    @Test fun evaluatesStoredAlphaVariables() {
+        assertEquals(15.0, CalculatorEngine.evaluate("a+b", variables = mapOf("a" to 6.0, "b" to 9.0)), 1e-9)
+    }
+    @Test fun evaluatesMinAndMaxFunctions() = close(9.0, "max(3,9)")
+
     @Test fun rejectsNegativeFactorial() {
         assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("(-1)!") }
     }
