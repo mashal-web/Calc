@@ -151,28 +151,40 @@ private class Parser(
         val name = source.substring(start, index).lowercase()
         if (name == "pi") return PI
         if (name == "e") return E
-        if (name == "x") return variables["x"] ?: fail("Store a value in X first")
+        if (name.length == 1 && name[0] in "abcdefxyz") return variables[name] ?: variables[name.uppercase()] ?: fail("Store a value in " + name.uppercase() + " first")
         whitespace()
         expect('(')
-        val arg = expression()
+        val first = expression()
+        whitespace()
+        val second = if (take(',')) expression() else null
         whitespace()
         expect(')')
         val angle = if (degrees) PI / 180.0 else 1.0
         return when (name) {
-            "sin" -> sin(arg * angle)
-            "cos" -> cos(arg * angle)
-            "tan" -> tan(arg * angle)
-            "asin" -> asin(arg) / angle
-            "acos" -> acos(arg) / angle
-            "atan" -> atan(arg) / angle
-            "sqrt" -> sqrt(arg)
-            "cbrt" -> cbrt(arg)
-            "abs" -> abs(arg)
-            "log" -> log10(arg)
-            "ln" -> ln(arg)
-            "exp" -> exp(arg)
-            "floor" -> floor(arg)
-            "ceil" -> ceil(arg)
+            "sin" -> sin(first * angle)
+            "cos" -> cos(first * angle)
+            "tan" -> tan(first * angle)
+            "asin" -> asin(first) / angle
+            "acos" -> acos(first) / angle
+            "atan" -> atan(first) / angle
+            "sinh" -> sinh(first)
+            "cosh" -> cosh(first)
+            "tanh" -> tanh(first)
+            "asinh" -> ln(first + sqrt(first * first + 1.0)) / angle
+            "acosh" -> ln(first + sqrt(first * first - 1.0)) / angle
+            "atanh" -> (0.5 * ln((1.0 + first) / (1.0 - first))) / angle
+            "sqrt" -> sqrt(first)
+            "cbrt" -> cbrt(first)
+            "abs" -> abs(first)
+            "log" -> if (second == null) log10(first) else ln(second) / ln(first)
+            "ln" -> ln(first)
+            "exp" -> exp(first)
+            "floor" -> floor(first)
+            "ceil" -> ceil(first)
+            "round" -> round(first)
+            "sign" -> sign(first)
+            "min" -> second?.let { min(first, it) } ?: fail("min requires two arguments")
+            "max" -> second?.let { max(first, it) } ?: fail("max requires two arguments")
             else -> fail("Unknown function: $name")
         }
     }
