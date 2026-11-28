@@ -250,7 +250,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             "SQRT" -> insertTemplate("sqrt(")
             "CBRT" -> insertTemplate("cbrt(")
             "SQUARE" -> insert("^2")
-            "POWER" -> insertTemplate("^")
+            "POWER" -> insertTemplate("^(")
             "RECIPROCAL" -> insert("^(-1)")
             "SIN" -> insertTemplate("sin(")
             "COS" -> insertTemplate("cos(")
@@ -564,7 +564,7 @@ private fun NaturalExpressionContent(
         val position = cursor.coerceIn(0, source.length)
         Text(
             naturalize(source.substring(0, position)) +
-                if (showCursor) "│" else "" +
+                (if (showCursor) "│" else "") +
                 naturalize(source.substring(position)),
             modifier = modifier,
             color = color,
