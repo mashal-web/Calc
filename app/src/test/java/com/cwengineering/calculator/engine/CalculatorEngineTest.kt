@@ -37,6 +37,28 @@ class CalculatorEngineTest {
     }
     @Test fun evaluatesMinAndMaxFunctions() = close(9.0, "max(3,9)")
 
+    @Test fun rejectsSquareRootOfNegativeNumber() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("sqrt(-1)") }
+    }
+    @Test fun rejectsLogarithmOfZero() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("log(0)") }
+    }
+    @Test fun rejectsNaturalLogarithmOfNegativeNumber() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("ln(-2)") }
+    }
+    @Test fun rejectsInvalidInverseSineDomain() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("asin(2)") }
+    }
+    @Test fun rejectsInvalidInverseHyperbolicCosineDomain() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("acosh(0.5)") }
+    }
+    @Test fun rejectsInverseHyperbolicTangentBoundary() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("atanh(1)") }
+    }
+    @Test fun rejectsCustomLogarithmBaseOne() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("log(1,8)") }
+    }
+
     @Test fun rejectsNegativeFactorial() {
         assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("(-1)!") }
     }
