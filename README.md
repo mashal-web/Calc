@@ -1,24 +1,29 @@
 # Calc — ClassWiz-inspired scientific calculator
 
-A native Android scientific calculator with a colorful interface inspired by the physical Casio fx-991CW layout. This project uses original Kotlin code and an independent expression evaluator.
+A native Android scientific calculator with an original colorful interface inspired by the Casio fx-991CW form factor. The app is written in Kotlin with Jetpack Compose and uses an independent expression evaluator.
 
 ## Current foundation
 
-- Kotlin + Jetpack Compose + Material 3
-- Five-column scientific keypad with color-coded function groups
-- Expression display and answer display
-- Parentheses, arithmetic, powers, factorial, trigonometry, logarithms and constants
-- DEG/RAD switching
-- Recursive-descent expression parser
-- Pure Kotlin engine tests
+- Native Android application using Kotlin, Jetpack Compose and Material 3
+- Nine-row, 44-position keypad prototype inspired by the fx-991CW control groups
+- Color-coded number, scientific, operator, system and action keys
+- Expression and result display
+- Degree/radian switching
+- Cursor movement, clear and delete controls
+- Fraction-entry template
+- Scientific expression parser with operator precedence
+- Trigonometric and inverse trigonometric functions, logarithms, roots, factorial, percent, constants and powers
+- Implicit multiplication for expressions such as `2π`, `3(2+2)` and `2sin(30)`
+- Unit tests for core calculation behavior
+- GitHub Actions workflow for unit tests and debug APK build
 
 ## Build
 
-Requires JDK 17 and Android SDK 35.
+Requires JDK 17, Android SDK 35 and Gradle 8.11.1 or compatible.
 
 ```bash
-gradle assembleDebug
 gradle testDebugUnitTest
+gradle assembleDebug
 ```
 
 The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
@@ -29,8 +34,18 @@ The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
 - `ui/CalculatorScreen.kt` — display, keypad and interaction state
 - `ui/CalcPalette.kt` — color system and Material theme
 - `engine/CalculatorEngine.kt` — expression parser and numerical functions
-- `engine/CalculatorEngineTest.kt` — engine tests
+- `app/src/test/.../CalculatorEngineTest.kt` — engine tests
 
-## Scope
+## Planned next phases
 
-This is the first foundation increment. Advanced ClassWiz-style modes (equations, matrices, vectors, statistics, tables and distributions), exact fraction/surd formatting, persistent history and full physical-key secondary mappings will be added in later phases. The interface is inspired by the calculator form factor; it is not Casio software or an official Casio product.
+- Accurate physical-key spacing, sizing and secondary key legends
+- Full variable storage and assignment
+- Persistent calculation history
+- Exact fractions and surd formatting
+- Equation, inequality, matrix, vector, statistics, table, spreadsheet, complex and Base-N modes
+- Settings, format conversion, catalog and tools screens
+- Accessibility and small-screen layout verification
+
+## Scope and attribution
+
+This is an independent implementation inspired by the general scientific-calculator form factor. It is not Casio software, is not affiliated with Casio, and does not include Casio firmware or proprietary source code.
