@@ -159,7 +159,12 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         if (cursor > 0) {
             expression = expression.removeRange(cursor - 1, cursor)
             cursor--
+            message = "Editing"
         }
+    }
+    fun insertTemplate(prefix: String) {
+        insert(prefix + ")")
+        cursor = (cursor - 1).coerceAtLeast(0)
     }
     fun evaluate() {
         try {
@@ -242,23 +247,23 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 insert("()/()")
                 cursor = (cursor - 4).coerceAtLeast(0)
             }
-            "SQRT" -> insert("sqrt(")
-            "CBRT" -> insert("cbrt(")
+            "SQRT" -> insertTemplate("sqrt(")
+            "CBRT" -> insertTemplate("cbrt(")
             "SQUARE" -> insert("^2")
-            "POWER" -> insert("^")
+            "POWER" -> insertTemplate("^")
             "RECIPROCAL" -> insert("^(-1)")
-            "SIN" -> insert("sin(")
-            "COS" -> insert("cos(")
-            "TAN" -> insert("tan(")
-            "ASIN" -> insert("asin(")
-            "ACOS" -> insert("acos(")
-            "ATAN" -> insert("atan(")
-            "LOG" -> insert("log(")
+            "SIN" -> insertTemplate("sin(")
+            "COS" -> insertTemplate("cos(")
+            "TAN" -> insertTemplate("tan(")
+            "ASIN" -> insertTemplate("asin(")
+            "ACOS" -> insertTemplate("acos(")
+            "ATAN" -> insertTemplate("atan(")
+            "LOG" -> insertTemplate("log(")
             "LOG_BASE" -> {
                 insert("log(,)")
                 cursor = (cursor - 2).coerceAtLeast(0)
             }
-            "LN" -> insert("ln(")
+            "LN" -> insertTemplate("ln(")
             "COMMA" -> insert(",")
             "SCI_NOTATION" -> insert("×10^")
             "FORMAT" -> message = "Standard result format"
@@ -490,6 +495,45 @@ private fun naturalize(source: String): String = source
     .replace("*", "×")
     .replace("/", "÷")
 
+private data class FractionSpan(
+    val open: Int,
+    val numeratorClose: Int,
+    val denominatorOpen: Int,
+    val denominatorClose: Int
+)
+
+private fun matchingParenthesis(source: String, open: Int): Int {
+    var depth = 0
+    for (index in open until source.length) {
+        when (source[index]) {
+            '(' -> depth++
+            ')' -> {
+                depth--
+                if (depth == 0) return index
+            }
+        }
+    }
+    return -1
+}
+
+private fun findFraction(source: String): FractionSpan? {
+    for (open in source.indices) {
+        if (source[open] != '(') continue
+        val numeratorClose = matchingParenthesis(source, open)
+        if (numeratorClose < 0) continue
+        val slash = numeratorClose + 1
+        val denominatorOpen = numeratorClose + 2
+        if (slash < source.length && source[slash] == '/' &&
+            denominatorOpen < source.length && source[denominatorOpen] == '('
+        ) {
+            val denominatorClose = matchingParenthesis(source, denominatorOpen)
+            if (denominatorClose >= 0) {
+                return FractionSpan(open, numeratorClose, denominatorOpen, denominatorClose)
+            }
+        }
+    }
+    return null
+}
 
 @Composable
 private fun NaturalExpressionDisplay(
@@ -498,13 +542,30 @@ private fun NaturalExpressionDisplay(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    val source = expression.ifEmpty { "0" }
-    val fraction = Regex("""\(([^()]*)\)/\(([^()]*)\)""").find(source)
+    NaturalExpressionContent(
+        source = expression.ifEmpty { "0" },
+        cursor = cursor,
+        showCursor = expression.isNotEmpty(),
+        color = color,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun NaturalExpressionContent(
+    source: String,
+    cursor: Int,
+    showCursor: Boolean,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    val fraction = findFraction(source)
     if (fraction == null) {
-        val shown = naturalize(source)
-        val position = cursor.coerceIn(0, shown.length)
+        val position = cursor.coerceIn(0, source.length)
         Text(
-            shown.substring(0, position) + if (expression.isEmpty()) "" else "│" + shown.substring(position),
+            naturalize(source.substring(0, position)) +
+                if (showCursor) "│" else "" +
+                naturalize(source.substring(position)),
             modifier = modifier,
             color = color,
             fontSize = 25.sp,
@@ -512,37 +573,59 @@ private fun NaturalExpressionDisplay(
             maxLines = 3,
             fontWeight = FontWeight.Medium
         )
-    } else {
-        val match = fraction.range
-        val before = naturalize(source.substring(0, match.first))
-        val numerator = fraction.groupValues[1]
-        val denominator = fraction.groupValues[2]
-        val after = naturalize(source.substring(match.last + 1))
-        val localCursor = cursor - match.first
-        val numeratorCursor = localCursor in 1..(numerator.length + 1)
-        val denominatorCursor = localCursor > numerator.length + 3
-        Row(
-            modifier = modifier,
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
+        return
+    }
+
+    val before = source.substring(0, fraction.open)
+    val numerator = source.substring(fraction.open + 1, fraction.numeratorClose)
+    val denominator = source.substring(fraction.denominatorOpen + 1, fraction.denominatorClose)
+    val after = source.substring(fraction.denominatorClose + 1)
+    val numeratorStart = fraction.open + 1
+    val denominatorStart = fraction.denominatorOpen + 1
+    val inBefore = cursor <= fraction.open
+    val inNumerator = cursor in numeratorStart..fraction.numeratorClose
+    val inDenominator = cursor in denominatorStart..fraction.denominatorClose
+    val numeratorCursor = if (inNumerator) cursor - numeratorStart else numerator.length
+    val denominatorCursor = if (inDenominator) cursor - denominatorStart else denominator.length
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (before.isNotEmpty()) {
+            NaturalExpressionContent(
+                source = before,
+                cursor = if (inBefore) cursor else before.length,
+                showCursor = showCursor && inBefore,
+                color = color
+            )
+        }
+        Column(
+            modifier = Modifier.padding(horizontal = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (before.isNotEmpty()) Text(before, color = color, fontSize = 25.sp)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    naturalize(numerator) + if (numeratorCursor) "│" else "",
-                    color = color,
-                    fontSize = 18.sp,
-                    textAlign = TextAlign.Center
-                )
-                Box(Modifier.width(64.dp).height(1.dp).background(color.copy(alpha = .75f)))
-                Text(
-                    naturalize(denominator) + if (denominatorCursor) "│" else "",
-                    color = color,
-                    fontSize = 18.sp,
-                    textAlign = TextAlign.Center
-                )
-            }
-            if (after.isNotEmpty()) Text(after, color = color, fontSize = 25.sp)
+            NaturalExpressionContent(
+                source = numerator.ifEmpty { " " },
+                cursor = numeratorCursor.coerceIn(0, numerator.length),
+                showCursor = showCursor && inNumerator,
+                color = color
+            )
+            Box(Modifier.width(64.dp).height(1.dp).background(color.copy(alpha = .8f)))
+            NaturalExpressionContent(
+                source = denominator.ifEmpty { " " },
+                cursor = denominatorCursor.coerceIn(0, denominator.length),
+                showCursor = showCursor && inDenominator,
+                color = color
+            )
+        }
+        if (after.isNotEmpty()) {
+            NaturalExpressionContent(
+                source = after,
+                cursor = (cursor - fraction.denominatorClose - 1).coerceIn(0, after.length),
+                showCursor = showCursor && cursor > fraction.denominatorClose,
+                color = color
+            )
         }
     }
 }
