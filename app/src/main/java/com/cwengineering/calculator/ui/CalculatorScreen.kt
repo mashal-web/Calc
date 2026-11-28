@@ -310,7 +310,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         AlertDialog(
             onDismissRequest = { showHistory = false },
             containerColor = Glass,
-            title = { Text("Calculation history", color = White) },
+            title = { Text("Calculation history", color = white) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (history.isEmpty()) Text("No calculations yet", color = Muted)
@@ -388,7 +388,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                         KeyStyle.Danger -> pink.copy(alpha = if (darkTheme) .17f else .12f)
                     }
                     val fg = when (key.style) {
-                        KeyStyle.Number -> White
+                        KeyStyle.Number -> white
                         KeyStyle.Function -> Lilac
                         KeyStyle.Operator, KeyStyle.Accent -> Aqua
                         KeyStyle.Utility -> Muted
