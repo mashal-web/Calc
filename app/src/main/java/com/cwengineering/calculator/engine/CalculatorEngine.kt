@@ -53,7 +53,7 @@ private class Parser(private val source: String, private val degrees: Boolean) {
                     if (divisor == 0.0) throw ArithmeticException("Cannot divide by zero")
                     value / divisor
                 }
-                take('%') -> value % unary()
+                startsPrimary() -> value * unary()
                 else -> return value
             }
         }
@@ -79,14 +79,18 @@ private class Parser(private val source: String, private val degrees: Boolean) {
         var value = primary()
         while (true) {
             whitespace()
-            if (take('!')) {
-                if (value < 0.0 || value > 170.0 || value % 1.0 != 0.0) {
-                    fail("Factorial requires an integer from 0 to 170")
+            when {
+                take('!') -> {
+                    if (value < 0.0 || value > 170.0 || value % 1.0 != 0.0) {
+                        fail("Factorial requires an integer from 0 to 170")
+                    }
+                    var product = 1.0
+                    for (n in 2..value.toInt()) product *= n
+                    value = product
                 }
-                var product = 1.0
-                for (n in 2..value.toInt()) product *= n
-                value = product
-            } else return value
+                take('%') -> value /= 100.0
+                else -> return value
+            }
         }
     }
 
@@ -103,6 +107,13 @@ private class Parser(private val source: String, private val degrees: Boolean) {
         if (current.isDigit() || current == '.') return number()
         if (current.isLetter() || current == 'π') return identifier()
         fail("Expected a number, function or '('")
+    }
+
+    private fun startsPrimary(): Boolean {
+        whitespace()
+        if (index >= source.length) return false
+        val current = source[index]
+        return current == '(' || current == 'π' || current.isLetter() || current.isDigit() || current == '.'
     }
 
     private fun number(): Double {
