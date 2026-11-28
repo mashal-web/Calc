@@ -395,8 +395,8 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("CALC", color = white, fontSize = if (compact) 19.sp else 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                Text("SCIENTIFIC  /  CLASSWIZ", color = muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                Text("CALVORA", color = white, fontSize = if (compact) 19.sp else 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                Text("SCIENTIFIC CALCULATOR", color = muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
             }
             Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showHistory = true }.padding(horizontal = 10.dp, vertical = 9.dp)) { Text("HISTORY", color = aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
             Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showSettings = true }.padding(horizontal = 10.dp, vertical = 9.dp)) { Text(if (darkTheme) "DARK" else "LIGHT", color = aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
