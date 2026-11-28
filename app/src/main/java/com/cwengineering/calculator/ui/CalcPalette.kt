@@ -2,6 +2,7 @@ package com.cwengineering.calculator.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
@@ -17,14 +18,22 @@ val TextMuted = Color(0xFF9EABC3)
 val Danger = Color(0xFFFF7185)
 
 @Composable
-fun CalcTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = darkColorScheme(
+fun CalcTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) {
+    val colors = if (darkTheme) {
+        darkColorScheme(
             primary = Cyan, secondary = Violet, tertiary = Amber,
             background = Ink, surface = Panel, onPrimary = Ink,
             onSecondary = Ink, onBackground = TextPrimary, onSurface = TextPrimary,
             error = Danger
-        ),
-        content = content
-    )
+        )
+    } else {
+        lightColorScheme(
+            primary = Color(0xFF087F78), secondary = Color(0xFF6546B5),
+            tertiary = Color(0xFF986000), background = Color(0xFFF1F3F7),
+            surface = Color.White, onPrimary = Color.White,
+            onSecondary = Color.White, onBackground = Color(0xFF172033),
+            onSurface = Color(0xFF172033), error = Color(0xFFB52D68)
+        )
+    }
+    MaterialTheme(colorScheme = colors, content = content)
 }
