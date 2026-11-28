@@ -1,0 +1,27 @@
+package com.cwengineering.calculator.engine
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class CalculatorEngineTest {
+    private fun close(expected: Double, expression: String, degrees: Boolean = true) {
+        assertEquals(expected, CalculatorEngine.evaluate(expression, degrees), 1e-9)
+    }
+    @Test fun respectsOperatorPrecedence() = close(14.0, "2+3*4")
+    @Test fun handlesParentheses() = close(20.0, "(2+3)*4")
+    @Test fun handlesPowerAndUnaryMinus() = close(-4.0, "-2^2")
+    @Test fun handlesRightAssociativePower() = close(512.0, "2^3^2")
+    @Test fun evaluatesDegreeTrigonometry() = close(1.0, "sin(90)")
+    @Test fun evaluatesRadianTrigonometry() = close(1.0, "sin(pi/2)", false)
+    @Test fun evaluatesLogarithms() = close(3.0, "log(1000)")
+    @Test fun evaluatesNaturalLogarithm() = close(1.0, "ln(e)")
+    @Test fun evaluatesFactorial() = close(120.0, "5!")
+    @Test fun evaluatesConstants() = close(Math.PI * 2.0, "2*pi")
+    @Test fun rejectsDivisionByZero() {
+        assertThrows(ArithmeticException::class.java) { CalculatorEngine.evaluate("5/0") }
+    }
+    @Test fun rejectsUnknownFunction() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("foo(2)") }
+    }
+}
