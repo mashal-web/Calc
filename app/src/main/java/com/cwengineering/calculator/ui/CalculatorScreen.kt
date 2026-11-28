@@ -117,18 +117,9 @@ private val keyRows = listOf(
     )
 )
 
-private val Deep = Color(0xFF090E1C)
-private val Glass = Color(0xFF171F38)
-private val GlassEdge = Color(0xFF344365)
-private val Aqua = Color(0xFF55E6D1)
-private val Pink = Color(0xFFFF78B7)
-private val Gold = Color(0xFFFFC86B)
-private val Lilac = Color(0xFFB6A2FF)
-private val White = Color(0xFFF5F7FF)
-private val Muted = Color(0xFF9BA8C5)
 
 @Composable
-fun CalculatorScreen() {
+fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var expression by remember { mutableStateOf("") }
     var cursor by remember { mutableStateOf(0) }
     var result by remember { mutableStateOf("0") }
@@ -140,8 +131,19 @@ fun CalculatorScreen() {
     var message by remember { mutableStateOf("Ready") }
     var showHistory by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     var historyIndex by remember { mutableStateOf(-1) }
     val history = remember { mutableStateListOf<Pair<String, String>>() }
+
+    val deep = if (darkTheme) Color(0xFF090E1C) else Color(0xFFF1F3F7)
+    val glass = if (darkTheme) Color(0xFF171F38) else Color(0xFFFFFFFF)
+    val glassEdge = if (darkTheme) Color(0xFF344365) else Color(0xFFD7DDE7)
+    val aqua = if (darkTheme) Color(0xFF55E6D1) else Color(0xFF087F78)
+    val pink = if (darkTheme) Color(0xFFFF78B7) else Color(0xFFB52D68)
+    val gold = if (darkTheme) Color(0xFFFFC86B) else Color(0xFF986000)
+    val lilac = if (darkTheme) Color(0xFFB6A2FF) else Color(0xFF6546B5)
+    val white = if (darkTheme) Color(0xFFF5F7FF) else Color(0xFF172033)
+    val muted = if (darkTheme) Color(0xFF9BA8C5) else Color(0xFF68748A)
 
     fun insert(value: String) {
         expression = expression.substring(0, cursor) + value + expression.substring(cursor)
@@ -179,8 +181,17 @@ fun CalculatorScreen() {
             "SHIFT" -> { shifted = !shifted; message = if (shifted) "Secondary functions enabled" else "Primary functions" }
             "ALPHA" -> { alpha = !alpha; message = if (alpha) "Variable mode" else "Normal mode" }
             "HOME", "VAR", "FUN", "CATALOG", "TOOLS", "QR" -> showMenu = true
-            "SETTINGS" -> { degrees = !degrees; message = if (degrees) "Degree mode" else "Radian mode" }
-            "ON", "CLEAR", "ALL_CLEAR" -> clear()
+            "SETTINGS" -> showSettings = true
+            "ON", "ALL_CLEAR" -> clear()
+            "CLEAR" -> {
+                if (cursor > 0) {
+                    val start = expression.substring(0, cursor).indexOfLast { it in "+-×÷()," }.let { it + 1 }
+                    expression = expression.removeRange(start, cursor)
+                    cursor = start
+                    result = "0"
+                    message = "Current entry cleared"
+                }
+            }
             "BACK", "DEL" -> deleteBefore()
             "LEFT" -> cursor = (cursor - 1).coerceAtLeast(0)
             "RIGHT" -> cursor = (cursor + 1).coerceAtMost(expression.length)
@@ -235,7 +246,7 @@ fun CalculatorScreen() {
             "ACOS" -> insert("acos(")
             "ATAN" -> insert("atan(")
             "LOG" -> insert("log(")
-            "LOG_BASE" -> insert("log(")
+            "LOG_BASE" -> insert("log(,)")
             "LN" -> insert("ln(")
             "COMMA" -> insert(",")
             "SCI_NOTATION" -> insert("×10^")
@@ -256,15 +267,38 @@ fun CalculatorScreen() {
         alpha = false
     }
 
+    if (showSettings) {
+        AlertDialog(
+            onDismissRequest = { showSettings = false },
+            containerColor = glass,
+            title = { Text("SETTINGS", color = white, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Appearance", color = muted, fontSize = 12.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { onThemeChange(true) }) { Text(if (darkTheme) "✓ Dark" else "Dark", color = aqua) }
+                        TextButton(onClick = { onThemeChange(false) }) { Text(if (!darkTheme) "✓ Light" else "Light", color = aqua) }
+                    }
+                    Text("Angle unit", color = muted, fontSize = 12.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { degrees = true }) { Text(if (degrees) "✓ DEG" else "DEG", color = aqua) }
+                        TextButton(onClick = { degrees = false }) { Text(if (!degrees) "✓ RAD" else "RAD", color = aqua) }
+                    }
+                    Text("Natural textbook display is enabled.", color = muted, fontSize = 12.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done", color = aqua) } }
+        )
+    }
     if (showMenu) {
         AlertDialog(
             onDismissRequest = { showMenu = false },
             containerColor = Glass,
-            title = { Text("CALC MENU", color = White, fontWeight = FontWeight.Bold) },
+            title = { Text("CALC MENU", color = white, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("SCIENTIFIC  •  DEG/RAD  •  MEMORY X  •  HISTORY", color = Muted)
-                    Text("X = ${CalculatorEngine.format(variableX)}", color = Aqua)
+                    Text("SCIENTIFIC  •  DEG/RAD  •  MEMORY X  •  HISTORY", color = muted)
+                    Text("X = ${CalculatorEngine.format(variableX)}", color = aqua)
                     Text("History entries: ${history.size}", color = Muted)
                     Text("Secondary keys: sin⁻¹, cos⁻¹, tan⁻¹, 10ˣ, eˣ, ∛x", color = Muted)
                 }
@@ -281,7 +315,7 @@ fun CalculatorScreen() {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (history.isEmpty()) Text("No calculations yet", color = Muted)
                     history.forEach { item ->
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Deep).clickable {
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(deep).clickable {
                             expression = item.first
                             cursor = expression.length
                             result = item.second
@@ -295,7 +329,7 @@ fun CalculatorScreen() {
             },
             confirmButton = {
                 Row {
-                    TextButton(onClick = { history.clear() }) { Text("Clear", color = Pink) }
+                    TextButton(onClick = { history.clear() }) { Text("Clear", color = pink) }
                     TextButton(onClick = { showHistory = false }) { Text("Close", color = Aqua) }
                 }
             }
@@ -303,31 +337,39 @@ fun CalculatorScreen() {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF111A34), Deep, Color(0xFF10172C))))
+        Modifier.fillMaxSize().background(if (darkTheme) Brush.verticalGradient(listOf(Color(0xFF111A34), deep, Color(0xFF10172C))) else Brush.verticalGradient(listOf(Color(0xFFF7F8FB), deep, Color(0xFFE8ECF3))))
             .verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("CALC", color = White, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                Text("SCIENTIFIC  /  V2", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
+                Text("CALC", color = white, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                Text("SCIENTIFIC  /  CLASSWIZ", color = muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
             }
-            Box(Modifier.clip(RoundedCornerShape(50)).background(Glass).clickable { showHistory = true }.padding(horizontal = 12.dp, vertical = 9.dp)) { Text("HISTORY", color = Aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+            Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showHistory = true }.padding(horizontal = 10.dp, vertical = 9.dp)) { Text("HISTORY", color = aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+            Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showSettings = true }.padding(horizontal = 10.dp, vertical = 9.dp)) { Text(if (darkTheme) "DARK" else "LIGHT", color = aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
         }
 
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF202D4B), Color(0xFF131B31))))
-                .border(1.dp, GlassEdge, RoundedCornerShape(24.dp)).padding(16.dp),
+                .background(if (darkTheme) Brush.linearGradient(listOf(Color(0xFF202D4B), Color(0xFF131B31))) else Brush.linearGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE6EBF2))))
+                .border(1.dp, glassEdge, RoundedCornerShape(24.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(message, Modifier.weight(1f), color = Muted, fontSize = 11.sp, maxLines = 1)
                 Text(if (degrees) "DEG" else "RAD", Modifier.clip(RoundedCornerShape(8.dp)).background(Aqua.copy(alpha = .14f)).clickable { degrees = !degrees }.padding(horizontal = 10.dp, vertical = 5.dp), color = Aqua, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                if (shifted) Text("  SHIFT", color = Gold, fontSize = 10.sp)
+                if (shifted) Text("  SHIFT", color = gold, fontSize = 10.sp)
                 if (alpha) Text("  ALPHA", color = Pink, fontSize = 10.sp)
             }
-            Text(if (expression.isEmpty()) "0" else expression, Modifier.fillMaxWidth().padding(top = 10.dp), color = White, fontSize = 25.sp, textAlign = TextAlign.End, maxLines = 2, fontWeight = FontWeight.Medium)
+            Text(
+                naturalize(if (expression.isEmpty()) "0" else expression).let {
+                    if (expression.isEmpty()) it else it.substring(0, cursor.coerceIn(0, it.length)) + "│" + it.substring(cursor.coerceIn(0, it.length))
+                },
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                color = white, fontSize = 25.sp, textAlign = TextAlign.End, maxLines = 3,
+                fontWeight = FontWeight.Medium
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Text("▏", color = Aqua, fontSize = 13.sp)
                 Text(result, color = Aqua, fontSize = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
@@ -338,12 +380,12 @@ fun CalculatorScreen() {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 row.forEach { key ->
                     val bg = when (key.style) {
-                        KeyStyle.Number -> Color(0xFF283653)
-                        KeyStyle.Function -> Lilac.copy(alpha = .18f)
-                        KeyStyle.Operator -> Aqua.copy(alpha = .18f)
+                        KeyStyle.Number -> if (darkTheme) Color(0xFF283653) else Color(0xFFE1E6EF)
+                        KeyStyle.Function -> lilac.copy(alpha = if (darkTheme) .18f else .12f)
+                        KeyStyle.Operator -> aqua.copy(alpha = if (darkTheme) .18f else .12f)
                         KeyStyle.Utility -> Glass
                         KeyStyle.Accent -> Aqua
-                        KeyStyle.Danger -> Pink.copy(alpha = .17f)
+                        KeyStyle.Danger -> pink.copy(alpha = if (darkTheme) .17f else .12f)
                     }
                     val fg = when (key.style) {
                         KeyStyle.Number -> White
@@ -356,7 +398,7 @@ fun CalculatorScreen() {
                         Modifier.weight(1f).height(if (rowIndex < 3) 38.dp else 48.dp)
                             .clip(RoundedCornerShape(if (key.style == KeyStyle.Number) 13.dp else 10.dp))
                             .background(if (key.action == "EMPTY") Color.Transparent else bg)
-                            .then(if (key.action == "EMPTY") Modifier else Modifier.border(1.dp, Color.White.copy(alpha = if (key.style == KeyStyle.Number) .07f else .035f), RoundedCornerShape(10.dp)))
+                            .then(if (key.action == "EMPTY") Modifier else Modifier.border(1.dp, (if (darkTheme) Color.White else Color.Black).copy(alpha = if (key.style == KeyStyle.Number) .07f else .035f), RoundedCornerShape(10.dp)))
                             .clickable(enabled = key.action != "EMPTY") {
                                 val selected = if (shifted && key.secondaryAction != null) key.secondaryAction else key.action
                                 handle(selected)
@@ -382,3 +424,14 @@ fun CalculatorScreen() {
         Spacer(Modifier.height(8.dp))
     }
 }
+
+
+private fun naturalize(source: String): String = source
+    .replace("sqrt(", "√(")
+    .replace("cbrt(", "∛(")
+    .replace("pi", "π")
+    .replace("^2", "²")
+    .replace("^3", "³")
+    .replace("^(-1)", "⁻¹")
+    .replace("*", "×")
+    .replace("/", "÷")
