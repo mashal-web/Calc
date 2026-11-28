@@ -1,6 +1,6 @@
-# Calc — ClassWiz-inspired scientific calculator
+# CALVORA — Scientific Calculator
 
-A native Android scientific calculator with an original colorful interface inspired by the Casio fx-991CW form factor. The app is written in Kotlin with Jetpack Compose and uses an independent expression evaluator.
+CALVORA is a native Android scientific calculator with a natural mathematical display and an original interface inspired by the general scientific-calculator form factor. The app is written in Kotlin with Jetpack Compose and uses an independent expression evaluator.
 
 **Author:** Emir Durrani
 
@@ -47,6 +47,12 @@ The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
 - Equation, inequality, matrix, vector, statistics, table, spreadsheet, complex and Base-N modes
 - Settings, format conversion, catalog and tools screens
 - Accessibility and small-screen layout verification
+
+## Brand identity
+
+- App name: CALVORA
+- Product: Scientific Calculator
+- Author: Emir Durrani
 
 ## Scope and attribution
 
