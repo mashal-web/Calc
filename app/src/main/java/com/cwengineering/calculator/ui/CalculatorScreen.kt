@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -384,14 +385,17 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         )
     }
 
-    Column(
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = maxHeight < 740.dp
+        val veryCompact = maxHeight < 650.dp
+        Column(
         Modifier.fillMaxSize().background(if (darkTheme) Brush.verticalGradient(listOf(Color(0xFF111A34), deep, Color(0xFF10172C))) else Brush.verticalGradient(listOf(Color(0xFFF7F8FB), deep, Color(0xFFE8ECF3))))
-            .verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+            .verticalScroll(rememberScrollState()).padding(horizontal = if (compact) 6.dp else 10.dp, vertical = if (compact) 4.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (veryCompact) 4.dp else if (compact) 6.dp else 9.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("CALC", color = white, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                Text("CALC", color = white, fontSize = if (compact) 19.sp else 23.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                 Text("SCIENTIFIC  /  CLASSWIZ", color = muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
             }
             Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showHistory = true }.padding(horizontal = 10.dp, vertical = 9.dp)) { Text("HISTORY", color = aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
@@ -401,7 +405,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                 .background(if (darkTheme) Brush.linearGradient(listOf(Color(0xFF202D4B), Color(0xFF131B31))) else Brush.linearGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE6EBF2))))
-                .border(1.dp, glassEdge, RoundedCornerShape(24.dp)).padding(16.dp),
+                .border(1.dp, glassEdge, RoundedCornerShape(24.dp)).padding(if (compact) 10.dp else 16.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -418,12 +422,12 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Text("▏", color = aqua, fontSize = 13.sp)
-                Text(result, color = aqua, fontSize = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
+                Text(result, color = aqua, fontSize = if (compact) 29.sp else 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
             }
         }
 
         keyRows.forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp)) {
                 row.forEach { key ->
                     val bg = when (key.style) {
                         KeyStyle.Number -> if (darkTheme) Color(0xFF283653) else Color(0xFFE1E6EF)
@@ -441,7 +445,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                         KeyStyle.Danger -> pink
                     }
                     Box(
-                        Modifier.weight(1f).height(if (rowIndex < 3) 38.dp else 48.dp)
+                        Modifier.weight(1f).height(if (rowIndex < 3) { if (veryCompact) 27.dp else if (compact) 32.dp else 38.dp } else { if (veryCompact) 35.dp else if (compact) 41.dp else 48.dp })
                             .clip(RoundedCornerShape(if (key.style == KeyStyle.Number) 13.dp else 10.dp))
                             .background(if (key.action == "EMPTY") Color.Transparent else bg)
                             .then(if (key.action == "EMPTY") Modifier else Modifier.border(1.dp, (if (darkTheme) Color.White else Color.Black).copy(alpha = if (key.style == KeyStyle.Number) .07f else .035f), RoundedCornerShape(10.dp)))
@@ -453,9 +457,9 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                     ) {
                         if (key.label.isNotEmpty()) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(key.label, color = fg, fontSize = if (key.label.length > 5) 8.sp else if (rowIndex < 3) 10.sp else 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1)
+                                Text(key.label, color = fg, fontSize = if (key.label.length > 5) { if (compact) 7.sp else 8.sp } else if (rowIndex < 3) { if (compact) 8.sp else 10.sp } else { if (compact) 12.sp else 14.sp }, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1)
                                 if (key.secondary != null) {
-                                    Text(key.secondary, color = gold, fontSize = 8.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
+                                    Text(key.secondary, color = gold, fontSize = if (compact) 6.sp else 8.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
                                 }
                             }
                         }
@@ -467,7 +471,9 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             Text("X = ${CalculatorEngine.format(variableX)}", color = muted, fontSize = 10.sp)
             Text("SHIFT reveals each key’s secondary function", color = muted, fontSize = 10.sp)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(if (compact) 2.dp else 8.dp))
+        Text("Designed and developed by Emir Durrani", Modifier.fillMaxWidth(), color = muted, fontSize = 9.sp, textAlign = TextAlign.Center)
+    }
     }
 }
 
