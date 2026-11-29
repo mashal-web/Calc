@@ -250,7 +250,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         val degreesPart = kotlin.math.floor(totalSeconds / 3600.0).toInt()
         val minutesPart = kotlin.math.floor((totalSeconds - degreesPart * 3600.0) / 60.0).toInt()
         val secondsPart = totalSeconds - degreesPart * 3600.0 - minutesPart * 60.0
-        return sign + degreesPart + "° " + minutesPart + "' " + String.format(Locale.US, "%.2f", secondsPart) + String.fromCharCode(34)
+        return sign + degreesPart + "° " + minutesPart + "' " + String.format(Locale.US, "%.2f", secondsPart) + '"'
     }
     fun deleteBefore() {
         val edit = deleteExpressionBefore(expression, cursor)
@@ -682,11 +682,11 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                     Text("CALVORA", color = white, fontSize = if (narrow) 17.sp else 19.sp, fontWeight = FontWeight.Black, letterSpacing = 2.2.sp, maxLines = 1)
                     Text("SCIENTIFIC  ·  BY EMIR DURRANI", color = muted, fontSize = 7.sp, letterSpacing = 1.05.sp, maxLines = 1)
                 }
-                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(glass).clickable { showHistory = true }.semantics { contentDescription = "Open calculation history"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 9.dp)) {
+                Box(Modifier.heightIn(min = if (ultraCompact) 38.dp else 48.dp).clip(RoundedCornerShape(12.dp)).background(glass).clickable { showHistory = true }.semantics { contentDescription = "Open calculation history"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 9.dp)) {
                     Text("HISTORY", color = aqua, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
                 Spacer(Modifier.width(5.dp))
-                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(glass).clickable { showSettings = true }.semantics { contentDescription = "Open appearance and calculator settings"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 9.dp)) {
+                Box(Modifier.heightIn(min = if (ultraCompact) 38.dp else 48.dp).clip(RoundedCornerShape(12.dp)).background(glass).clickable { showSettings = true }.semantics { contentDescription = "Open appearance and calculator settings"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 9.dp)) {
                     Text(if (darkTheme) "DARK" else "LIGHT", color = aqua, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
@@ -701,7 +701,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(message, Modifier.weight(1f), color = muted, fontSize = 10.sp, maxLines = 1)
-                    Text(if (degrees) "DEG" else "RAD", Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(aqua.copy(alpha = .14f)).clickable { degrees = !degrees }.semantics { contentDescription = if (degrees) "Degree mode. Switch to radians" else "Radian mode. Switch to degrees"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 5.dp), color = aqua, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                    Text(if (degrees) "DEG" else "RAD", Modifier.heightIn(min = if (ultraCompact) 38.dp else 48.dp).clip(RoundedCornerShape(8.dp)).background(aqua.copy(alpha = .14f)).clickable { degrees = !degrees }.semantics { contentDescription = if (degrees) "Degree mode. Switch to radians" else "Radian mode. Switch to degrees"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 5.dp), color = aqua, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                     if (shifted) Text("  SHIFT", color = gold, fontSize = 9.sp)
                     if (overwriteMode) Text("  INS", color = pink, fontSize = 9.sp)
                     Text("  $resultFormat", color = muted, fontSize = 8.sp)
