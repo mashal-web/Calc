@@ -218,22 +218,29 @@ object MatrixTools {
         return result
     }
 
-    /** Solves A·x=b using partial-pivot Gaussian elimination. */
+    /** Solves A·x=b using scaled partial-pivot Gaussian elimination. */
     fun solve(left: List<List<Double>>, right: List<List<Double>>): List<Double> {
         val source = checked(left)
         val rhs = checked(right)
         require(source.size == source[0].size) { "Linear-system matrix A must be square" }
         require(rhs.size == source.size && rhs[0].size == 1) { "B must be a single-column vector matching A" }
         val n = source.size
-        val scale = source.maxOf { row -> row.maxOf { abs(it) } }
-        require(scale > 0.0) { "Linear system is singular" }
         val a = Array(n) { row -> DoubleArray(n + 1) { col ->
             if (col < n) source[row][col] else rhs[row][0]
         } }
+        val rowScales = DoubleArray(n) { row -> (0 until n).maxOf { col -> abs(a[row][col]) } }
+        require(rowScales.all { it > 0.0 }) { "Linear system is singular" }
         for (column in 0 until n) {
-            val pivot = (column until n).maxByOrNull { abs(a[it][column]) }!!
-            require(abs(a[pivot][column]) > scale * 1e-14) { "Linear system is singular or numerically unstable" }
-            if (pivot != column) { val tmp = a[pivot]; a[pivot] = a[column]; a[column] = tmp }
+            val pivot = (column until n).maxByOrNull { row ->
+                abs(a[row][column]) / rowScales[row]
+            }!!
+            require(abs(a[pivot][column]) > rowScales[pivot] * 1e-14) {
+                "Linear system is singular or numerically unstable"
+            }
+            if (pivot != column) {
+                val tmp = a[pivot]; a[pivot] = a[column]; a[column] = tmp
+                val scaleTmp = rowScales[pivot]; rowScales[pivot] = rowScales[column]; rowScales[column] = scaleTmp
+            }
             for (row in column + 1 until n) {
                 val factor = a[row][column] / a[column][column]
                 for (j in column until n + 1) a[row][j] -= factor * a[column][j]
