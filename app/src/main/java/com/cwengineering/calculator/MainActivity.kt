@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -25,8 +26,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            var darkTheme by rememberSaveable { mutableStateOf(true) }
+            val preferences = remember { getSharedPreferences("calvora_preferences", MODE_PRIVATE) }
+            var darkTheme by rememberSaveable { mutableStateOf(preferences.getBoolean("dark_theme", true)) }
             LaunchedEffect(darkTheme) {
+                preferences.edit().putBoolean("dark_theme", darkTheme).apply()
                 val transparent = AndroidColor.TRANSPARENT
                 enableEdgeToEdge(
                     statusBarStyle = if (darkTheme) SystemBarStyle.dark(transparent)
