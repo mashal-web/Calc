@@ -18,6 +18,7 @@ def test_calculator_arithmetic_and_angles():
     assert calculate("sin(pi/2)", angle_mode="RAD")["result"]["approx"] == "1"
     assert calculate("2×π")["result"]["exact"] == "2*pi"
     assert calculate("√(9)")["result"]["approx"] == "3"
+    assert calculate("50%2")["result"]["approx"] == "1"
 
 
 def test_equation_solver_uses_safe_expression_parser():
@@ -95,3 +96,9 @@ def test_calculus_rejects_invalid_limits_and_variables():
         integrate("x", lower=0)
     with pytest.raises(ValueError):
         differentiate("x+y", variable="x")
+
+def test_parser_bounds_expensive_expressions():
+    with pytest.raises(ValueError):
+        calculate("2^1001")
+    with pytest.raises(ValueError):
+        calculate("171!")
