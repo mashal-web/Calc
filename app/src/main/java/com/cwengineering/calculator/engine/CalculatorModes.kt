@@ -102,15 +102,19 @@ object MatrixTools {
     fun add(left: List<List<Double>>, right: List<List<Double>>): List<List<Double>> {
         val a = checked(left); val b = checked(right)
         require(a.size == b.size && a[0].size == b[0].size) { "Addition requires equal dimensions" }
-        return a.indices.map { i -> a[i].indices.map { j -> a[i][j] + b[i][j] } }
+        val result = a.indices.map { i -> a[i].indices.map { j -> a[i][j] + b[i][j] } }
+        require(result.flatten().all { it.isFinite() }) { "Matrix result exceeds the supported numeric range" }
+        return result
     }
 
     fun multiply(left: List<List<Double>>, right: List<List<Double>>): List<List<Double>> {
         val a = checked(left); val b = checked(right)
         require(a[0].size == b.size) { "Columns of A must equal rows of B" }
-        return a.indices.map { i ->
+        val result = a.indices.map { i ->
             b[0].indices.map { j -> b.indices.sumOf { k -> a[i][k] * b[k][j] } }
         }
+        require(result.flatten().all { it.isFinite() }) { "Matrix result exceeds the supported numeric range" }
+        return result
     }
 
     fun determinant(input: List<List<Double>>): Double {
