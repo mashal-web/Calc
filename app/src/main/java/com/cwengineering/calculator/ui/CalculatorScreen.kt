@@ -141,15 +141,15 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var historyIndex by remember { mutableStateOf(-1) }
     val history = remember { mutableStateListOf<Pair<String, String>>() }
 
-    val deep = if (darkTheme) Color(0xFF090E1C) else Color(0xFFF1F3F7)
-    val glass = if (darkTheme) Color(0xFF171F38) else Color(0xFFFFFFFF)
-    val glassEdge = if (darkTheme) Color(0xFF344365) else Color(0xFFD7DDE7)
-    val aqua = if (darkTheme) Color(0xFF55E6D1) else Color(0xFF087F78)
-    val pink = if (darkTheme) Color(0xFFFF78B7) else Color(0xFFB52D68)
-    val gold = if (darkTheme) Color(0xFFFFC86B) else Color(0xFF986000)
-    val lilac = if (darkTheme) Color(0xFFB6A2FF) else Color(0xFF6546B5)
-    val white = if (darkTheme) Color(0xFFF5F7FF) else Color(0xFF172033)
-    val muted = if (darkTheme) Color(0xFF9BA8C5) else Color(0xFF68748A)
+    val deep = if (darkTheme) Color(0xFF090A0C) else Color(0xFFF2F3F4)
+    val glass = if (darkTheme) Color(0xFF191B1F) else Color(0xFFFFFFFF)
+    val glassEdge = if (darkTheme) Color(0xFF373B42) else Color(0xFFD9DCE0)
+    val aqua = if (darkTheme) Color(0xFFE3E5E8) else Color(0xFF25282D)
+    val pink = if (darkTheme) Color(0xFF9A9FA7) else Color(0xFF656B73)
+    val gold = if (darkTheme) Color(0xFFB8BDC5) else Color(0xFF666C74)
+    val lilac = if (darkTheme) Color(0xFFBFC4CB) else Color(0xFF555B63)
+    val white = if (darkTheme) Color(0xFFF3F4F5) else Color(0xFF191B1F)
+    val muted = if (darkTheme) Color(0xFFA3A8B0) else Color(0xFF70757D)
 
     fun insert(value: String) {
         expression = expression.substring(0, cursor) + value + expression.substring(cursor)
@@ -399,7 +399,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         val rowGap = if (compact) 3.dp else 5.dp
         Column(
             Modifier.fillMaxSize()
-                .background(if (darkTheme) Brush.verticalGradient(listOf(Color(0xFF101827), Color(0xFF090E18))) else Brush.verticalGradient(listOf(Color(0xFFF7F8FC), Color(0xFFE8ECF3))))
+                .background(if (darkTheme) Brush.verticalGradient(listOf(Color(0xFF191B1F), Color(0xFF090A0C))) else Brush.verticalGradient(listOf(Color(0xFFF7F7F8), Color(0xFFE9EAEC))))
                 .padding(horizontal = horizontalInset, vertical = if (compact) 5.dp else 9.dp),
             verticalArrangement = Arrangement.spacedBy(rowGap)
         ) {
@@ -432,7 +432,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             Column(
                 Modifier.fillMaxWidth().weight(1.35f)
                     .clip(RoundedCornerShape(22.dp))
-                    .background(if (darkTheme) Brush.linearGradient(listOf(Color(0xFF1D2A40), Color(0xFF121C2C))) else Brush.linearGradient(listOf(Color.White, Color(0xFFE4EAF2))))
+                    .background(if (darkTheme) Brush.linearGradient(listOf(Color(0xFF292C32), Color(0xFF17191D))) else Brush.linearGradient(listOf(Color.White, Color(0xFFE4EAF2))))
                     .border(1.dp, glassEdge, RoundedCornerShape(22.dp))
                     .padding(horizontal = if (compact) 12.dp else 16.dp, vertical = if (compact) 9.dp else 13.dp),
                 verticalArrangement = Arrangement.SpaceBetween
@@ -468,7 +468,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                     ) {
                         row.forEach { key ->
                             val bg = when (key.style) {
-                                KeyStyle.Number -> if (darkTheme) Color(0xFF263449) else Color(0xFFE0E6EF)
+                                KeyStyle.Number -> if (darkTheme) Color(0xFFE1E3E6) else Color(0xFFE0E6EF)
                                 KeyStyle.Function -> lilac.copy(alpha = if (darkTheme) .19f else .12f)
                                 KeyStyle.Operator -> aqua.copy(alpha = if (darkTheme) .18f else .13f)
                                 KeyStyle.Utility -> glass
