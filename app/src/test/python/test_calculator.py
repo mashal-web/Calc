@@ -63,10 +63,19 @@ def test_vectors_and_bases():
 def test_flask_routes_and_template_resolve():
     client = app.test_client()
     assert client.get("/api/health").status_code == 200
-    assert client.get("/").status_code == 200
+    page = client.get("/")
+    assert page.status_code == 200
+    assert b"CALVORA" in page.data
+    assert b"calculus-panel" in page.data
     response = client.post("/api/calculate", json={"expression": "2+2"})
     assert response.status_code == 200
     assert response.get_json()["result"]["approx"] == "4"
+    derivative = client.post("/api/calculus/differentiate", json={"expression": "x^2", "at": 3})
+    assert derivative.status_code == 200
+    assert float(derivative.get_json()["result"]["approx"]) == pytest.approx(6)
+    integral = client.post("/api/calculus/integrate", json={"expression": "x", "lower": 0, "upper": 2})
+    assert integral.status_code == 200
+    assert float(integral.get_json()["result"]["approx"]) == pytest.approx(2)
     equation = client.post("/api/equation", json={"equation": "x-3=0"})
     assert equation.get_json()["solutions"] == ["3"]
 
