@@ -20,7 +20,10 @@ def vector_operation(operation, a, b=None):
     A = _vector(a, "Vector A")
     B = _vector(b, "Vector B") if b is not None else None
     if operation == "magnitude":
-        return math.hypot(*A)
+        result = math.hypot(*A)
+        if not math.isfinite(result):
+            raise ValueError("Vector magnitude exceeds the supported numeric range.")
+        return result
     if operation == "unit":
         magnitude = math.hypot(*A)
         if magnitude == 0:
@@ -30,13 +33,21 @@ def vector_operation(operation, a, b=None):
         raise ValueError("Two vectors of equal dimension are required.")
     if operation == "add": return [x + y for x, y in zip(A, B)]
     if operation == "subtract": return [x - y for x, y in zip(A, B)]
-    if operation == "dot": return sum(x * y for x, y in zip(A, B))
+    if operation == "dot":
+        result = sum(x * y for x, y in zip(A, B))
+        if not math.isfinite(result):
+            raise ValueError("Dot product exceeds the supported numeric range.")
+        return result
     if operation == "cross" and len(A) == len(B) == 3:
-        return [A[1]*B[2]-A[2]*B[1], A[2]*B[0]-A[0]*B[2], A[0]*B[1]-A[1]*B[0]]
+        result = [A[1]*B[2]-A[2]*B[1], A[2]*B[0]-A[0]*B[2], A[0]*B[1]-A[1]*B[0]]
+        if not all(math.isfinite(value) for value in result):
+            raise ValueError("Cross product exceeds the supported numeric range.")
+        return result
     if operation == "angle":
-        denominator = math.hypot(*A) * math.hypot(*B)
-        if denominator == 0:
+        magnitude_a = math.hypot(*A)
+        magnitude_b = math.hypot(*B)
+        if magnitude_a == 0 or magnitude_b == 0:
             raise ValueError("Angle is undefined for a zero vector.")
-        cosine = max(-1.0, min(1.0, sum(x*y for x, y in zip(A, B)) / denominator))
-        return math.degrees(math.acos(cosine))
+        cosine = sum((x / magnitude_a) * (y / magnitude_b) for x, y in zip(A, B))
+        return math.degrees(math.acos(max(-1.0, min(1.0, cosine))))
     raise ValueError("Unsupported vector operation.")
