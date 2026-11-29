@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             var darkTheme by rememberSaveable { mutableStateOf(true) }
-            SideEffect {
+            LaunchedEffect(darkTheme) {
                 val transparent = AndroidColor.TRANSPARENT
                 enableEdgeToEdge(
                     statusBarStyle = if (darkTheme) SystemBarStyle.dark(transparent)
