@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             var darkTheme by rememberSaveable { mutableStateOf(true) }
-            val systemBarColor = if (darkTheme) android.graphics.Color.rgb(16, 23, 42) else android.graphics.Color.rgb(241, 243, 247)
+            val systemBarColor = if (darkTheme) android.graphics.Color.rgb(9, 10, 12) else android.graphics.Color.rgb(242, 243, 244)
             window.statusBarColor = systemBarColor
             window.navigationBarColor = systemBarColor
             window.decorView.systemUiVisibility = if (darkTheme) 0 else
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
             CalcTheme(darkTheme = darkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = if (darkTheme) Color(0xFF10172A) else Color(0xFFF1F3F7)
+                    color = if (darkTheme) Color(0xFF090A0C) else Color(0xFFF2F3F4)
                 ) {
                     CalculatorScreen(
                         darkTheme = darkTheme,
