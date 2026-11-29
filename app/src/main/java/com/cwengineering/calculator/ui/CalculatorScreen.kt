@@ -251,6 +251,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
 
     fun insert(value: String) {
         exactResult = ""
+        result = resultAfterExpressionEdit(result)
         if (overwriteMode && cursor < expression.length) {
             val end = (cursor + value.length).coerceAtMost(expression.length)
             expression = expression.replaceRange(cursor, end, value)
@@ -277,6 +278,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         val edit = deleteExpressionBefore(expression, cursor)
         if (edit != null) {
             exactResult = ""
+            result = resultAfterExpressionEdit(result)
             expression = edit.first
             cursor = edit.second
             message = "Editing"
