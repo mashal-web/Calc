@@ -137,6 +137,45 @@ object EquationSolver {
         if (residual <= tolerance * 10) return EquationRoot(x, residual, maxIterations)
         throw IllegalArgumentException("No convergence after $maxIterations iterations. Try a different initial guess.")
     }
+
+    /** Finds a real root in a sign-changing interval using bisection. */
+    fun solveBracketed(
+        expression: String,
+        lower: Double,
+        upper: Double,
+        degrees: Boolean = true,
+        tolerance: Double = 1e-10,
+        maxIterations: Int = 200
+    ): EquationRoot {
+        require(lower.isFinite() && upper.isFinite() && lower < upper) { "Provide finite bounds with lower < upper" }
+        require(tolerance.isFinite() && tolerance > 0.0) { "Tolerance must be positive and finite" }
+        require(maxIterations in 1..2000) { "Iteration limit must be between 1 and 2,000" }
+        var left = lower
+        var right = upper
+        var fLeft = CalculatorEngine.evaluate(expression, degrees, mapOf("x" to left))
+        var fRight = CalculatorEngine.evaluate(expression, degrees, mapOf("x" to right))
+        if (abs(fLeft) <= tolerance) return EquationRoot(left, abs(fLeft), 0)
+        if (abs(fRight) <= tolerance) return EquationRoot(right, abs(fRight), 0)
+        require((fLeft < 0.0) != (fRight < 0.0)) { "The interval must contain a sign change" }
+        repeat(maxIterations) { iteration ->
+            val middle = left / 2.0 + right / 2.0
+            val fMiddle = CalculatorEngine.evaluate(expression, degrees, mapOf("x" to middle))
+            if (abs(fMiddle) <= tolerance || right - left <= tolerance * maxOf(1.0, abs(middle))) {
+                return EquationRoot(middle, abs(fMiddle), iteration + 1)
+            }
+            if ((fLeft < 0.0) != (fMiddle < 0.0)) {
+                right = middle
+                fRight = fMiddle
+            } else {
+                left = middle
+                fLeft = fMiddle
+            }
+        }
+        val value = left / 2.0 + right / 2.0
+        val residual = abs(CalculatorEngine.evaluate(expression, degrees, mapOf("x" to value)))
+        if (residual <= tolerance * 10) return EquationRoot(value, residual, maxIterations)
+        throw IllegalArgumentException("Bisection did not converge within $maxIterations iterations")
+    }
 }
 
 object MatrixTools {
