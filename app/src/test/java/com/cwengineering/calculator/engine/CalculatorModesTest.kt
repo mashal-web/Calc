@@ -144,4 +144,14 @@ class CalculatorModesTest {
         }
     }
 
+
+    @Test fun solvesWellScaledSystemsWithDifferentRowMagnitudes() {
+        val solution = MatrixTools.solve(
+            listOf(listOf(1e308, 0.0), listOf(0.0, 1.0)),
+            listOf(listOf(1e308), listOf(1.0))
+        )
+        assertEquals(1.0, solution[0], 1e-12)
+        assertEquals(1.0, solution[1], 1e-12)
+    }
+
 }
