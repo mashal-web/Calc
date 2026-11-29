@@ -51,7 +51,7 @@ internal fun deleteExpressionBefore(source: String, cursor: Int): Pair<String, I
         val numeratorEmpty = numeratorClose == open + 1
         val denominatorEmpty = denominatorClose == denominatorOpen + 1
         val atEmptyNumerator = numeratorEmpty && position == numeratorClose + 1
-        val atEmptyDenominator = denominatorEmpty && position == denominatorClose
+        val atEmptyDenominator = denominatorEmpty && position == denominatorClose + 1
         if (atEmptyNumerator || atEmptyDenominator) {
             val updated = source.removeRange(open, denominatorClose + 1)
             return updated to open
