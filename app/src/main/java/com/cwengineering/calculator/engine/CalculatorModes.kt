@@ -121,7 +121,7 @@ object MatrixTools {
         var determinant = 1.0
         for (column in 0 until n) {
             val pivot = (column until n).maxByOrNull { abs(a[it][column]) }!!
-            if (abs(a[pivot][column]) < 1e-14) return 0.0
+            if (a[pivot][column] == 0.0) return 0.0
             if (pivot != column) { val tmp = a[pivot]; a[pivot] = a[column]; a[column] = tmp; sign = -sign }
             val pivotValue = a[column][column]
             determinant *= pivotValue
@@ -139,6 +139,9 @@ object MatrixTools {
         val source = checked(input)
         require(source.size == source[0].size) { "Inverse requires a square matrix" }
         val n = source.size
+        val matrixScale = source.maxOf { row -> row.maxOf { abs(it) } }
+        require(matrixScale > 0.0) { "Matrix is singular and has no inverse" }
+        val pivotTolerance = matrixScale * 1e-14
         val a = Array(n) { row -> DoubleArray(2 * n) { col -> when {
             col < n -> source[row][col]
             col - n == row -> 1.0
@@ -146,7 +149,7 @@ object MatrixTools {
         } } }
         for (column in 0 until n) {
             val pivot = (column until n).maxByOrNull { abs(a[it][column]) }!!
-            require(abs(a[pivot][column]) >= 1e-14) { "Matrix is singular and has no inverse" }
+            require(abs(a[pivot][column]) > pivotTolerance) { "Matrix is singular or numerically unstable" }
             if (pivot != column) { val tmp = a[pivot]; a[pivot] = a[column]; a[column] = tmp }
             val divisor = a[column][column]
             for (j in 0 until 2 * n) a[column][j] /= divisor
