@@ -171,6 +171,8 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var variableX by rememberSaveable { mutableStateOf(preferences.getString("variable_x", "0")?.toDoubleOrNull() ?: 0.0) }
     var message by remember { mutableStateOf("Ready") }
     var showHistory by remember { mutableStateOf(false) }
+    var showQr by remember { mutableStateOf(false) }
+    var qrText by rememberSaveable { mutableStateOf("") }
     var showMenu by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var activeMenu by remember { mutableStateOf("HOME") }
