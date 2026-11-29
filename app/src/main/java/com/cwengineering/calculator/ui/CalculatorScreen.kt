@@ -733,7 +733,10 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.End) {
                     Text("=", color = muted, fontSize = 17.sp, modifier = Modifier.padding(end = 8.dp, bottom = 4.dp))
-                    Text(result, color = aqua, fontSize = if (compact) 31.sp else 38.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
+                    Column(horizontalAlignment = Alignment.End) {
+                        if (exactResult.isNotEmpty()) Text(exactResult, color = muted, fontSize = if (compact) 11.sp else 13.sp, maxLines = 1)
+                        Text(result, color = aqua, fontSize = if (compact) 31.sp else 38.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
+                    }
                 }
             }
 
