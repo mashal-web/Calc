@@ -24,18 +24,27 @@ object StatisticsTools {
         require(values.isNotEmpty() && values.size <= 10000) { "Provide between 1 and 10,000 values" }
         require(values.all { it.isFinite() }) { "All values must be finite" }
         val sorted = values.sorted()
-        val mean = values.average()
+        val scale = values.maxOf { abs(it) }
+        val normalized = if (scale == 0.0) values else values.map { it / scale }
+        val normalizedMean = normalized.average()
+        val mean = normalizedMean * scale
         require(mean.isFinite()) { "Statistics exceed the supported numeric range" }
         val median = if (sorted.size % 2 == 1) sorted[sorted.size / 2]
             else sorted[sorted.size / 2 - 1] / 2.0 + sorted[sorted.size / 2] / 2.0
         val frequencies = values.groupingBy { it }.eachCount()
         val maxFrequency = frequencies.values.maxOrNull() ?: 1
         val modes = if (maxFrequency < 2) emptyList() else frequencies.filterValues { it == maxFrequency }.keys.sorted()
-        val populationVariance = values.sumOf { (it - mean) * (it - mean) } / values.size
-        require(populationVariance.isFinite()) { "Variance exceeds the supported numeric range" }
-        val sampleVariance = if (values.size > 1) populationVariance * values.size / (values.size - 1) else null
+        val normalizedVariance = normalized.sumOf { (it - normalizedMean) * (it - normalizedMean) } / values.size
+        val populationStandardDeviation = scale * sqrt(normalizedVariance)
+        val populationVariance = populationStandardDeviation * populationStandardDeviation
+        require(populationStandardDeviation.isFinite() && populationVariance.isFinite()) { "Variance exceeds the supported numeric range" }
+        val sampleStandardDeviation = if (values.size > 1) populationStandardDeviation * sqrt(values.size.toDouble() / (values.size - 1)) else null
+        val sampleVariance = sampleStandardDeviation?.let { it * it }
+        require(sampleStandardDeviation == null || (sampleStandardDeviation.isFinite() && sampleVariance!!.isFinite())) {
+            "Sample variance exceeds the supported numeric range"
+        }
         return StatisticsSummary(values.size, mean, median, modes, sorted.first(), sorted.last(),
-            populationVariance, sqrt(populationVariance), sampleVariance, sampleVariance?.let(::sqrt))
+            populationVariance, populationStandardDeviation, sampleVariance, sampleStandardDeviation)
     }
 }
 
