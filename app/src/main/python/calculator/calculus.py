@@ -9,8 +9,8 @@ def _symbol(variable):
     return sp.Symbol(variable)
 
 
-def _numeric_bound(value, name):
-    expression = parse_expression(bounded_text(str(value), name, 100))
+def _numeric_bound(value, name, angle_mode="DEG"):
+    expression = parse_expression(bounded_text(str(value), name, 100), angle_mode=angle_mode)
     if expression.free_symbols or expression.is_real is False:
         raise ValueError(f"{name} must be a real numeric value.")
     numeric = sp.N(expression, 16)
@@ -19,10 +19,10 @@ def _numeric_bound(value, name):
     return expression
 
 
-def differentiate(expression, variable="x", at=None):
+def differentiate(expression, variable="x", at=None, angle_mode="DEG"):
     expression = bounded_text(expression, "Expression", 300)
     symbol = _symbol(variable)
-    parsed = parse_expression(expression)
+    parsed = parse_expression(expression, angle_mode=angle_mode)
     if parsed.free_symbols - {symbol}:
         raise ValueError("Expression contains variables other than the selected variable.")
     result = sp.simplify(sp.diff(parsed, symbol))
@@ -30,7 +30,7 @@ def differentiate(expression, variable="x", at=None):
         raise ValueError("A symbolic derivative could not be resolved for this expression.")
     response = {"expression": str(parsed), "variable": variable, "exact": str(result), "evaluated_at": None, "approx": None}
     if at is not None:
-        point = _numeric_bound(at, "Evaluation point")
+        point = _numeric_bound(at, "Evaluation point", angle_mode)
         value = sp.N(result.subs(symbol, point), 16)
         if value.is_finite is not True:
             raise ValueError("Derivative is undefined at the selected point.")
@@ -39,7 +39,7 @@ def differentiate(expression, variable="x", at=None):
     return response
 
 
-def integrate(expression, variable="x", lower=None, upper=None):
+def integrate(expression, variable="x", lower=None, upper=None, angle_mode="DEG"):
     expression = bounded_text(expression, "Expression", 300)
     symbol = _symbol(variable)
     parsed = parse_expression(expression)
@@ -52,8 +52,8 @@ def integrate(expression, variable="x", lower=None, upper=None):
         if result.has(sp.Integral):
             raise ValueError("Symbolic antiderivative is not supported for this expression.")
         return {"expression": str(parsed), "variable": variable, "exact": str(result), "definite": False, "approx": None}
-    lo = _numeric_bound(lower, "Lower limit")
-    hi = _numeric_bound(upper, "Upper limit")
+    lo = _numeric_bound(lower, "Lower limit", angle_mode)
+    hi = _numeric_bound(upper, "Upper limit", angle_mode)
     result = sp.integrate(parsed, (symbol, lo, hi))
     if result.has(sp.Integral):
         try:
