@@ -2,19 +2,19 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111820">
-<meta name="description" content="CW Engineering scientific calculator and engineering utilities.">
+<meta name="theme-color" content="#141619">
+<meta name="description" content="CALVORA scientific calculator and engineering tools by Emir Durrani.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
 <link rel="icon" href="{{ url_for('static', filename='icons/cw-icon.svg') }}" type="image/svg+xml">
-<title>CW Engineering — Scientific Calculator</title>
+<title>CALVORA — Scientific Calculator</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand-mark">CW<span>∠</span></div><div class="brand-copy"><strong>CW Engineering</strong><small>SCIENTIFIC CALCULATOR</small></div>
+  <div class="brand-mark">C<span>∠</span></div><div class="brand-copy"><strong>CALVORA</strong><small>SCIENTIFIC CALCULATOR</small></div>
   <div class="top-actions"><button id="history-toggle" class="icon-btn" aria-label="History">↶</button><button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">◐</button></div>
 </header>
 <main class="app-shell">
@@ -39,9 +39,22 @@
 </section>
 <aside class="tools">
   <div class="panel-head"><div><span class="eyebrow">ENGINEERING TOOLS</span><h2>Quick modes</h2></div></div>
-  <div class="tabs"><button class="tab active" data-panel="convert-panel">Convert</button><button class="tab" data-panel="equation-panel">Equation</button><button class="tab" data-panel="matrix-panel">Matrix</button><button class="tab" data-panel="stats-panel">Stats</button><button class="tab" data-panel="base-panel">Bases</button></div>
+  <div class="tabs"><button class="tab active" data-panel="convert-panel">Convert</button><button class="tab" data-panel="calculus-panel">Calculus</button><button class="tab" data-panel="equation-panel">Equation</button><button class="tab" data-panel="matrix-panel">Matrix</button><button class="tab" data-panel="stats-panel">Stats</button><button class="tab" data-panel="base-panel">Bases</button></div>
   <section id="convert-panel" class="tool-panel">
     <h3>Unit conversion</h3><div class="form-grid"><label>Value<input id="conv-value" type="number" value="100" step="any"></label><label>From<input id="conv-from" value="cm"></label><label>To<input id="conv-to" value="m"></label></div><button class="primary" id="convert-btn">Convert</button><output class="tool-output" id="conv-output">—</output><p class="micro">Examples: m, km, cm, ft, kg, N, kPa, J, W, C, F, K, deg, rad.</p>
+  </section>
+  <section id="calculus-panel" class="tool-panel hidden">
+    <h3>Calculus</h3>
+    <label>Function f(x)<input id="calculus-expression" value="x^2" autocomplete="off" spellcheck="false"></label>
+    <label>Variable<select id="calculus-variable"><option value="x">x</option><option value="y">y</option><option value="z">z</option></select></label>
+    <label>Differentiate at<input id="calculus-at" value="2" inputmode="decimal"></label>
+    <button class="primary" id="derivative-btn">Differentiate</button>
+    <output class="tool-output" id="derivative-output">Exact derivative and optional numerical value</output>
+    <label>Lower integration limit<input id="calculus-lower" value="0" inputmode="decimal"></label>
+    <label>Upper integration limit<input id="calculus-upper" value="1" inputmode="decimal"></label>
+    <button class="primary" id="integral-btn">Integrate</button>
+    <output class="tool-output" id="integral-output">Definite integral, exact where supported</output>
+    <p class="micro">Symbolic antiderivatives are returned when supported. Definite integrals may fall back to numerical evaluation; unsupported symbolic cases are reported.</p>
   </section>
   <section id="equation-panel" class="tool-panel hidden">
     <h3>Equation solver</h3><label>Equation<input id="equation-input" value="x^2 - 5*x + 6 = 0"></label><button class="primary" id="equation-btn">Solve for x</button><output class="tool-output" id="equation-output">—</output>
@@ -56,7 +69,7 @@
     <h3>Number bases</h3><div class="form-grid"><label>Value<input id="base-value" value="FF"></label><label>From<select id="base-from"><option>16</option><option>10</option><option>2</option><option>8</option></select></label><label>To<select id="base-to"><option>10</option><option>2</option><option>8</option><option>16</option></select></label></div><button class="primary" id="base-btn">Convert base</button><output class="tool-output" id="base-output">—</output>
   </section>
   <section id="history-panel" class="history-panel hidden"><div class="panel-head"><h2>History</h2><button id="clear-history" class="text-btn">Clear</button></div><div id="history-list" class="history-list"><p class="micro">No calculations yet.</p></div></section>
-  <footer>Created by <strong>Mashal Khan</strong><span>Verify safety-critical engineering results independently.</span></footer>
+  <footer>Created by <strong>Emir Durrani</strong><span>Verify safety-critical engineering results independently.</span></footer>
 </aside>
 </main>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>

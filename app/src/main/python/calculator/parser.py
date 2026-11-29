@@ -22,7 +22,7 @@ FUNCTIONS = {
     "conj": sp.conjugate, "arg": sp.arg,
 }
 CONSTANTS = {"pi": sp.pi, "e": sp.E, "I": sp.I, "oo": sp.oo}
-_ALLOWED_CHARS = re.compile(r"^[0-9A-Za-z_+\-*/().,%\s^!]+$")
+_ALLOWED_CHARS = re.compile(r"^[0-9A-Za-z_+\-*/().,%\s^!π×÷−√]+$")
 
 def parse_expression(source, *, angle_mode="DEG"):
     source = bounded_text(source, "Expression", 300).strip()
@@ -35,9 +35,21 @@ def parse_expression(source, *, angle_mode="DEG"):
     # Convert common calculator syntax before parsing.
     source = source.replace("π", "pi").replace("×", "*").replace("÷", "/")
     source = source.replace("−", "-").replace("√", "sqrt")
-    source = source.replace("%", "/100")
+    source = re.sub(r"(\d+(?:\.\d+)?|\))%", r"(\1/100)", source)
     if "!" in source:
-        source = re.sub(r"(\b\d+(?:\.\d+)?|\))!", r"factorial(\1)", source)
+        source = re.sub(r"(\d+(?:\.\d+)?)!", r"factorial(\1)", source)
+    if source.count("^") > 8:
+        raise ValueError("Expression contains too many exponent operations.")
+    for match in re.finditer(r"\^\s*\(?\s*(-?\d+)\s*\)?", source):
+        if abs(int(match.group(1))) > 1000:
+            raise ValueError("Exponent magnitude is limited to 1000.")
+    factorial_matches = list(re.finditer(r"factorial\s*\(([^()]*)\)", source))
+    if len(factorial_matches) != source.count("factorial("):
+        raise ValueError("Factorial accepts only a single integer literal.")
+    for match in factorial_matches:
+        argument = match.group(1).strip()
+        if not re.fullmatch(r"\d+", argument) or int(argument) > 170:
+            raise ValueError("Factorial input is limited to integer literals from 0 to 170.")
     local = dict(FUNCTIONS)
     local.update(CONSTANTS)
     # Degree mode is implemented by wrapping direct trig inputs in radians.

@@ -1,3 +1,5 @@
+import math
+
 UNITS = {
  "length": {"m":1, "km":1000, "cm":.01, "mm":.001, "mi":1609.344, "ft":.3048, "in":.0254},
  "area": {"m2":1, "km2":1e6, "cm2":1e-4, "ft2":.09290304, "acre":4046.8564224},
@@ -13,14 +15,23 @@ UNITS = {
  "angle": {"rad":1, "deg":0.017453292519943295},
  "data": {"B":1, "kB":1000, "MB":1e6, "GB":1e9, "KiB":1024, "MiB":1048576, "GiB":1073741824},
 }
+
 def convert_units(value, from_unit, to_unit):
-    try: value = float(value)
-    except (ValueError, TypeError) as exc: raise ValueError("Value must be numeric.") from exc
-    if from_unit in ("C","F","K") and to_unit in ("C","F","K"):
-        c = value if from_unit=="C" else (value-32)*5/9 if from_unit=="F" else value-273.15
-        out = c if to_unit=="C" else c*9/5+32 if to_unit=="F" else c+273.15
-        return out
-    for category, units in UNITS.items():
+    if isinstance(value, bool):
+        raise ValueError("Value must be a finite number.")
+    try:
+        value = float(value)
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise ValueError("Value must be a finite number.") from exc
+    if not math.isfinite(value):
+        raise ValueError("Value must be a finite number.")
+    if from_unit in ("C", "F", "K") and to_unit in ("C", "F", "K"):
+        celsius = value if from_unit == "C" else (value - 32) * 5 / 9 if from_unit == "F" else value - 273.15
+        if celsius < -273.15:
+            raise ValueError("Temperature cannot be below absolute zero.")
+        result = celsius if to_unit == "C" else celsius * 9 / 5 + 32 if to_unit == "F" else celsius + 273.15
+        return result
+    for units in UNITS.values():
         if from_unit in units and to_unit in units:
             return value * units[from_unit] / units[to_unit]
     raise ValueError("Units are incompatible or unsupported. Temperature units: C, F, K.")

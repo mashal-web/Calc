@@ -1,26 +1,62 @@
-# CW Engineering — Android app project
+# CALVORA — Scientific Calculator
 
-This is an Android Studio/Gradle project wrapping the CW Engineering calculator UI in an Android WebView and running the existing Flask + SymPy engine inside the app with Chaquopy. The user does not need Termux or a separate server once an APK is built.
+CALVORA is an independent scientific-calculator project by **Emir Durrani**. The repository contains a native Android calculator and a Python/SymPy companion interface.
 
-## Build an APK for free using GitHub Actions (phone-friendly)
+## Android application
 
-1. Create a GitHub account if needed and create a **new empty repository** named `cw-engineering-android`.
-2. Upload the *contents of this project folder* to the repository (not the ZIP itself). The `.github/workflows/build-apk.yml` file must be included. You can do this in GitHub's mobile website using **Add file → Upload files**; if GitHub mobile upload is awkward, use the repository's web interface in Chrome desktop-site mode.
-3. Open the repository's **Actions** tab and select **Build CW Engineering APK**.
-4. Tap **Run workflow**. Wait for the job to finish successfully.
-5. Open the completed workflow run and download the artifact named `CW-Engineering-debug-apk`.
-6. Extract the artifact ZIP, tap `app-debug.apk`, and allow installation from that source if Android asks.
+Current development release: **1.2.0** (version code 3).
 
-Every build run uploads an APK artifact for 14 days. The artifact download is a ZIP containing the APK.
+- Kotlin, Jetpack Compose and Material 3; min SDK 24, target SDK 35.
+- Fixed nine-row, 50-position keypad layout (two intentionally blank positions); responsive sizing with no vertical scrolling on the main calculator screen.
+- Monochrome graphite/silver identity with dark and light themes.
+- Natural expression display, cursor editing, fraction templates and long-expression horizontal navigation.
+- Arithmetic, precedence, implicit multiplication, powers, factorial, percent, constants, variables, trigonometric/inverse/hyperbolic functions, roots and logarithms.
+- DEG/RAD modes and standard/scientific/fixed result formatting.
+- Exact rational results for arithmetic-only expressions, shown separately from their decimal approximations.
+- Statistics, value tables, numerical equation root finding, matrices (up to 6×6), 2D/3D vector operations and basic complex-number operations.
+- Numerical differentiation (five-point central difference) and definite integration (composite Simpson method with an estimated error).
+- Symbolic differentiation and integration for real polynomials in x up to degree 12.
+- QR export for the current expression.
+- Optional on-device calculation history and persistent variable memory/settings.
 
-## Build locally
+## Python companion
 
-Open this folder in Android Studio with JDK 17 and Android SDK platform 35, then run `assembleDebug`.
+The Flask/SymPy companion provides:
+- Allowlisted expression evaluation with exact and approximate output.
+- Symbolic differentiation and integration, with numerical evaluation for supported definite integrals.
+- Equation solving, matrices, statistics, vectors, unit conversions and base conversions.
+- Responsive monochrome web interface and a service-worker offline shell.
 
-## Important notes
+Run it locally from the repository root:
 
-- This is an **Android app project**, not a prebuilt APK. The APK is produced only after a successful build.
-- This initial Android wrapper has not yet been compiled or tested on a physical phone in this environment. Confirm the GitHub Actions build succeeds before installing.
-- Flask and SymPy are packaged through Chaquopy. First build can take several minutes and needs network access to download Gradle and Python dependencies.
-- The calculator's local HTTP server listens only on `127.0.0.1` and is not exposed to the network.
-- Engineering calculations should be independently checked before use in safety-critical decisions.
+~~~bash
+python -m pip install -r requirements.txt
+python app/src/main/python/app.py
+~~~
+
+Then open http://127.0.0.1:5000.
+
+## Build and test
+
+Requires JDK 17, Android SDK 35 and Gradle 8.11.1 or compatible.
+
+~~~bash
+gradle testDebugUnitTest
+gradle assembleDebug
+python -m pytest
+~~~
+
+GitHub Actions runs the Android unit tests and debug APK build, and separately runs the Python test suite. The APK is uploaded as a workflow artifact.
+
+## Known limitations
+
+- Android symbolic calculus is deliberately limited to real polynomials in one variable, degree 12 or lower. Other expressions use numerical calculus or report that symbolic handling is unsupported.
+- Android numerical differentiation and integration are approximations; the integration screen shows an error estimate.
+- The Android equation solver uses Newton iteration and returns one root near the supplied initial guess; it does not guarantee all roots.
+- Android complex arithmetic is provided in a separate component-based mode; complex expressions are not yet accepted by the main expression parser.
+- Exact rational display currently covers arithmetic-only expressions. Transcendental functions and general surds use numerical results.
+- The OFF key exits the calculator app; it does not power off the device.
+
+## Attribution
+
+CALVORA is an independent project inspired by the general form factor of scientific calculators. It is not Casio software, is not affiliated with Casio, and does not include Casio firmware or proprietary source code.
