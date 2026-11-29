@@ -413,6 +413,31 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         alpha = false
     }
 
+
+    if (showQr) {
+        val qrBitmap = remember(qrText) { runCatching { createQrBitmap(qrText) }.getOrNull() }
+        AlertDialog(
+            onDismissRequest = { showQr = false },
+            containerColor = glass,
+            title = { Text("QR EXPORT", color = white, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (qrBitmap != null) {
+                        Image(qrBitmap.asImageBitmap(), contentDescription = "QR code containing the current expression", modifier = Modifier.size(220.dp))
+                        Text("Scan to read or copy this expression.", color = muted, fontSize = 12.sp)
+                        Text(qrText, color = white, textAlign = TextAlign.Center)
+                    } else {
+                        Text("Enter a shorter expression to create a QR code.", color = muted)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showQr = false }) { Text("Done", color = aqua) } }
+        )
+    }
     if (showSettings) {
         AlertDialog(
             onDismissRequest = { showSettings = false },
@@ -821,6 +846,26 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
 }
 
 
+
+
+private fun createQrBitmap(value: String): Bitmap {
+    require(value.isNotBlank() && value.length <= 300) { "QR content must contain 1–300 characters" }
+    val size = 512
+    val matrix = QRCodeWriter().encode(
+        value,
+        BarcodeFormat.QR_CODE,
+        size,
+        size,
+        mapOf(EncodeHintType.CHARACTER_SET to "UTF-8", EncodeHintType.MARGIN to 2)
+    )
+    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+        for (y in 0 until size) {
+            for (x in 0 until size) {
+                bitmap.setPixel(x, y, if (matrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+            }
+        }
+    }
+}
 
 private fun parseMatrixInput(source: String): List<List<Double>> {
     val rows = source.split(";").map { row ->
