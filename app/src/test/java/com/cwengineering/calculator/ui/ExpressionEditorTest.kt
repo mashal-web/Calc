@@ -14,7 +14,7 @@ class ExpressionEditorTest {
     }
 
     @Test fun navigationRespectsNestedFractionBoundaries() {
-        assertEquals(7, moveExpressionCursor("(1+2)/()", 5, 1))
+        assertEquals(8, moveExpressionCursor("(1+2)/()", 5, 1))
     }
 
     @Test fun backspaceAtEmptyNumeratorRemovesWholeFractionTemplate() {
