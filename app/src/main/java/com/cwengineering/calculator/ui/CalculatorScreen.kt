@@ -573,7 +573,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             OutlinedTextField(value = regressionY, onValueChange = { regressionY = it }, label = { Text("Y values") }, modifier = Modifier.fillMaxWidth())
                             TextButton(onClick = {
                                 runCatching {
-                                    fun parseData(source: String) = source.split(",", ";", " ").filter { it.isNotBlank() }
+                                    fun parseData(source: String) = source.split(Regex("[,;\\s]+")).filter { it.isNotBlank() }
                                         .map { it.toDoubleOrNull()?.takeIf { value -> value.isFinite() } ?: error("Enter finite numeric data") }
                                     val fit = RegressionTools.linear(parseData(regressionX), parseData(regressionY))
                                     modeOutput = "n = " + fit.count + "\ny = " + CalculatorEngine.format(fit.slope) + "x " +
