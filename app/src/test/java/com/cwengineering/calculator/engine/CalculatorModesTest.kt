@@ -29,7 +29,11 @@ class CalculatorModesTest {
     @Test fun performsMatrixOperations() {
         val matrix = listOf(listOf(1.0, 2.0), listOf(3.0, 4.0))
         assertEquals(-2.0, MatrixTools.determinant(matrix), 1e-12)
-        assertEquals(listOf(listOf(4.0, -2.0), listOf(-3.0, 1.5)), MatrixTools.inverse(matrix))
+        val inverse = MatrixTools.inverse(matrix)
+        assertEquals(4.0, inverse[0][0], 1e-12)
+        assertEquals(-2.0, inverse[0][1], 1e-12)
+        assertEquals(-3.0, inverse[1][0], 1e-12)
+        assertEquals(1.5, inverse[1][1], 1e-12)
         assertEquals(listOf(listOf(7.0, 10.0), listOf(15.0, 22.0)),
             MatrixTools.multiply(matrix, matrix))
     }
