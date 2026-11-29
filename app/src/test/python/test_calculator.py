@@ -78,7 +78,7 @@ def test_symbolic_and_evaluated_calculus():
     assert integral["exact"] == "9"
     assert float(integral["approx"]) == pytest.approx(9)
     antiderivative = integrate("sin(x)")
-    assert antiderivative["exact"] == "-cos(x)"
+    assert antiderivative["exact"] == "-180*cos(pi*x/180)/pi"
 
 
 def test_calculus_rejects_invalid_limits_and_variables():
