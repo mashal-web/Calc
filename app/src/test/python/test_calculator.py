@@ -44,6 +44,8 @@ def test_statistics_rejects_non_finite_and_boolean_values():
         summarize([True, 2])
     with pytest.raises(ValueError):
         summarize([math.inf])
+    with pytest.raises(ValueError):
+        summarize([1e308, -1e308])
 
 
 def test_conversions_and_absolute_zero():
@@ -51,6 +53,8 @@ def test_conversions_and_absolute_zero():
     assert convert_units(0, "C", "K") == pytest.approx(273.15)
     with pytest.raises(ValueError):
         convert_units(-274, "C", "K")
+    with pytest.raises(ValueError):
+        convert_units(-1, "K", "C")
 
 
 def test_vectors_and_bases():
