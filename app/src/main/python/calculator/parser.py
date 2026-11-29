@@ -37,15 +37,19 @@ def parse_expression(source, *, angle_mode="DEG"):
     source = source.replace("−", "-").replace("√", "sqrt")
     source = re.sub(r"(\d+(?:\.\d+)?|\))%", r"(\1/100)", source)
     if "!" in source:
-        source = re.sub(r"(\b\d+(?:\.\d+)?|\))!", r"factorial(\1)", source)
+        source = re.sub(r"(\d+(?:\.\d+)?)!", r"factorial(\1)", source)
     if source.count("^") > 8:
         raise ValueError("Expression contains too many exponent operations.")
     for match in re.finditer(r"\^\s*\(?\s*(-?\d+)\s*\)?", source):
         if abs(int(match.group(1))) > 1000:
             raise ValueError("Exponent magnitude is limited to 1000.")
-    for match in re.finditer(r"factorial\s*\(\s*(\d+)\s*\)", source):
-        if int(match.group(1)) > 170:
-            raise ValueError("Factorial input is limited to 170.")
+    factorial_matches = list(re.finditer(r"factorial\s*\(([^()]*)\)", source))
+    if len(factorial_matches) != source.count("factorial("):
+        raise ValueError("Factorial accepts only a single integer literal.")
+    for match in factorial_matches:
+        argument = match.group(1).strip()
+        if not re.fullmatch(r"\d+", argument) or int(argument) > 170:
+            raise ValueError("Factorial input is limited to integer literals from 0 to 170.")
     local = dict(FUNCTIONS)
     local.update(CONSTANTS)
     # Degree mode is implemented by wrapping direct trig inputs in radians.
