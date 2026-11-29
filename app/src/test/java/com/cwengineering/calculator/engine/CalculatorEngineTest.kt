@@ -49,6 +49,23 @@ class CalculatorEngineTest {
     }
     @Test fun evaluatesMinAndMaxFunctions() = close(9.0, "max(3,9)")
 
+    @Test fun inverseHyperbolicFunctionsRetainSmallAndNearBoundaryPrecision() {
+        close(1e-16, "asinh(1e-16)", true)
+        close(1e-16, "asinh(1e-16)", false)
+        close(kotlin.math.acosh(1.000000000001), "acosh(1.000000000001)")
+        close(kotlin.math.atanh(0.999999), "atanh(0.999999)")
+    }
+
+    @Test fun rejectsTangentAtKnownPoles() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("tan(90)") }
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("tan(pi/2)", degrees = false) }
+    }
+
+    @Test fun parsesScientificNotationAndNegativeExponents() {
+        close(0.001, "1e-3")
+        close(0.25, "2^-2")
+    }
+
     @Test fun rejectsSquareRootOfNegativeNumber() {
         assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("sqrt(-1)") }
     }
