@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -594,19 +595,32 @@ private fun NaturalExpressionDisplay(
     modifier: Modifier = Modifier
 ) {
     val horizontalState = rememberScrollState()
-    LaunchedEffect(expression, cursor) {
-        val safeCursor = cursor.coerceIn(0, expression.length)
-        val progress = if (expression.isEmpty()) 0f else safeCursor.toFloat() / expression.length
-        val target = (horizontalState.maxValue * progress).toInt()
-        horizontalState.animateScrollTo(target)
+    var caretX by remember { mutableStateOf<Float?>(null) }
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier = modifier) {
+        val viewportWidthPx = with(density) { maxWidth.toPx() }
+        val source = expression.ifEmpty { "0" }
+        val hasFraction = findFraction(source) != null
+        LaunchedEffect(expression, cursor, caretX, viewportWidthPx, horizontalState.maxValue) {
+            val safeCursor = cursor.coerceIn(0, expression.length)
+            val target = if (!hasFraction && caretX != null) {
+                val margin = with(density) { 24.dp.toPx() }
+                (caretX!! - viewportWidthPx + margin).coerceAtLeast(0f).toInt()
+            } else {
+                val progress = if (expression.isEmpty()) 0f else safeCursor.toFloat() / expression.length
+                (horizontalState.maxValue * progress).toInt()
+            }
+            horizontalState.animateScrollTo(target.coerceIn(0, horizontalState.maxValue))
+        }
+        NaturalExpressionContent(
+            source = source,
+            cursor = cursor,
+            showCursor = expression.isNotEmpty(),
+            color = color,
+            onCursorPosition = { caretX = it },
+            modifier = Modifier.horizontalScroll(horizontalState)
+        )
     }
-    NaturalExpressionContent(
-        source = expression.ifEmpty { "0" },
-        cursor = cursor,
-        showCursor = expression.isNotEmpty(),
-        color = color,
-        modifier = modifier.horizontalScroll(horizontalState)
-    )
 }
 
 @Composable
@@ -615,7 +629,8 @@ private fun NaturalExpressionContent(
     cursor: Int,
     showCursor: Boolean,
     color: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCursorPosition: ((Float) -> Unit)? = null
 ) {
     val fraction = findFraction(source)
     if (fraction == null) {
@@ -629,7 +644,13 @@ private fun NaturalExpressionContent(
             fontSize = 24.sp,
             textAlign = TextAlign.End,
             maxLines = 1,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            onTextLayout = { layout ->
+                if (showCursor && onCursorPosition != null) {
+                    val renderedOffset = naturalize(source.substring(0, position)).length
+                    onCursorPosition(layout.getCursorRect(renderedOffset).left)
+                }
+            }
         )
         return
     }
