@@ -56,6 +56,7 @@ import com.cwengineering.calculator.engine.ComplexNumber
 import com.cwengineering.calculator.engine.EquationSolver
 import com.cwengineering.calculator.engine.MatrixTools
 import com.cwengineering.calculator.engine.NumericalCalculus
+import com.cwengineering.calculator.engine.PolynomialCalculus
 import com.cwengineering.calculator.engine.StatisticsTools
 import com.cwengineering.calculator.engine.TableTools
 import com.cwengineering.calculator.engine.VectorTools
@@ -598,8 +599,11 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             Text(modeOutput, color = white)
                         }
                         "CALCULUS" -> {
-                            Text("Numerical calculus uses finite differences and Simpson integration.", color = muted)
+                            Text("Symbolic polynomial calculus supports real polynomials up to degree 12. Numerical calculus supports the calculator functions.", color = muted)
                             OutlinedTextField(value = modeExpression, onValueChange = { modeExpression = it }, label = { Text("f(x)") }, modifier = Modifier.fillMaxWidth())
+                            TextButton(onClick = { runCatching { PolynomialCalculus.derivative(modeExpression) }.onSuccess { modeOutput = "Derivative = " + it }.onFailure { modeOutput = it.message ?: "Symbolic derivative is unsupported" } }) { Text("Symbolic derivative", color = aqua) }
+                            TextButton(onClick = { runCatching { PolynomialCalculus.integral(modeExpression) }.onSuccess { modeOutput = "Integral = " + it }.onFailure { modeOutput = it.message ?: "Symbolic integral is unsupported" } }) { Text("Symbolic integral", color = aqua) }
+                            Text(modeOutput, color = white)
                             OutlinedTextField(value = calculusPoint, onValueChange = { calculusPoint = it }, label = { Text("Differentiate at x") }, modifier = Modifier.fillMaxWidth())
                             TextButton(onClick = {
                                 runCatching {
