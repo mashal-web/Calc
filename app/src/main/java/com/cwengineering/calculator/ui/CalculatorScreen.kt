@@ -166,7 +166,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var degrees by rememberSaveable { mutableStateOf(preferences.getBoolean("degrees", true)) }
     var historyEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("history_enabled", true)) }
     var overwriteMode by rememberSaveable { mutableStateOf(false) }
-    var resultFormat by rememberSaveable { mutableStateOf("NORM") }
+    var resultFormat by rememberSaveable { mutableStateOf(preferences.getString("result_format", "NORM") ?: "NORM") }
     var shifted by remember { mutableStateOf(false) }
     var variableX by rememberSaveable { mutableStateOf(preferences.getString("variable_x", "0")?.toDoubleOrNull() ?: 0.0) }
     var message by remember { mutableStateOf("Ready") }
@@ -219,6 +219,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         }
     }
     LaunchedEffect(degrees) { preferences.edit().putBoolean("degrees", degrees).apply() }
+    LaunchedEffect(resultFormat) { preferences.edit().putString("result_format", resultFormat).apply() }
     LaunchedEffect(variableX) { preferences.edit().putString("variable_x", variableX.toString()).apply() }
     LaunchedEffect(variableMemory.toMap()) {
         val saved = JSONObject()
