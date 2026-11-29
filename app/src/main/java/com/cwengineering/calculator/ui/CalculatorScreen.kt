@@ -240,6 +240,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val muted = if (darkTheme) Color(0xFFA3A8B0) else Color(0xFF70757D)
 
     fun insert(value: String) {
+        exactResult = ""
         if (overwriteMode && cursor < expression.length) {
             val end = (cursor + value.length).coerceAtMost(expression.length)
             expression = expression.replaceRange(cursor, end, value)
@@ -265,6 +266,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     fun deleteBefore() {
         val edit = deleteExpressionBefore(expression, cursor)
         if (edit != null) {
+            exactResult = ""
             expression = edit.first
             cursor = edit.second
             message = "Editing"
@@ -315,6 +317,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                     val start = expression.substring(0, cursor).indexOfLast { it in "+-×÷()," }.let { it + 1 }
                     expression = expression.removeRange(start, cursor)
                     cursor = start
+                    exactResult = ""
                     result = "0"
                     message = "Current entry cleared"
                 }
@@ -649,6 +652,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                         Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp)).background(deep).clickable {
                             expression = item.first
                             cursor = expression.length
+                            exactResult = ""
                             result = item.second
                             showHistory = false
                         }.semantics {
