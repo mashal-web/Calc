@@ -80,7 +80,11 @@ $("complex-btn").onclick = async () => {
       b_imaginary: $("complex-bi").value
     });
     const r = j.result;
-    const formatted = (real, imaginary) => String(Number(real.toPrecision(10))) + (imaginary < 0 ? " - " : " + ") + String(Number(Math.abs(imaginary).toPrecision(10))) + "i";
-    $("complex-output").textContent = formatted(r.real, r.imaginary) + "  |  magnitude: " + Number(r.magnitude.toPrecision(10)) + (r.argument_degrees === null ? "" : "  |  argument: " + Number(r.argument_degrees.toPrecision(8)) + "°");
+    if (r.scalar !== undefined) {
+      $("complex-output").textContent = ($("complex-op").value === "magnitude" ? "Magnitude: " : "Argument: ") + Number(r.scalar.toPrecision(10)) + ($("complex-op").value === "argument" ? "°" : "");
+    } else {
+      const formatted = (real, imaginary) => String(Number(real.toPrecision(10))) + (imaginary < 0 ? " - " : " + ") + String(Number(Math.abs(imaginary).toPrecision(10))) + "i";
+      $("complex-output").textContent = formatted(r.real, r.imaginary) + "  |  magnitude: " + Number(r.magnitude.toPrecision(10)) + (r.argument_degrees === null ? "" : "  |  argument: " + Number(r.argument_degrees.toPrecision(8)) + "°");
+    }
   } catch (e) { $("complex-output").textContent = e.message; }
 };
