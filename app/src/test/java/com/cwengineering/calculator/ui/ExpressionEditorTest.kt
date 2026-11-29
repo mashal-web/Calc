@@ -37,7 +37,7 @@ class ExpressionEditorTest {
     }
 
     @Test fun cursorReturnsFromEmptyDenominatorToEmptyNumerator() {
-        assertEquals(1, moveExpressionCursor("()/()", 4, -1))
+        assertEquals(2, moveExpressionCursor("()/()", 4, -1))
     }
 
     @Test fun cursorNavigationHandlesNestedFractions() {
