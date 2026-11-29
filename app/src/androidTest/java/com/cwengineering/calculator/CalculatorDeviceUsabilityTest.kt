@@ -27,7 +27,12 @@ class CalculatorDeviceUsabilityTest {
             "Open calculation history",
             "Open appearance and calculator settings",
             "Degree mode. Switch to radians",
+            "SHIFT",
+            "□/□",
+            "Ans",
             "7, secondary function π",
+            "4, secondary function A",
+            "1, secondary function D",
             "AC, secondary function OFF",
             "0, secondary function X",
             "EX, secondary function ≈"
