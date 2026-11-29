@@ -32,6 +32,17 @@ class CalculatorEngineTest {
     @Test fun evaluatesCubeRootSecondaryFunction() = close(3.0, "cbrt(27)")
     @Test fun evaluatesLogarithmWithCustomBase() = close(3.0, "log(2,8)")
     @Test fun evaluatesHyperbolicFunctions() = close(kotlin.math.sinh(1.0), "sinh(1)", false)
+    @Test fun inverseHyperbolicFunctionsIgnoreAngleMode() {
+        close(-7.600902459542082, "asinh(-1000)", true)
+        close(-7.600902459542082, "asinh(-1000)", false)
+        close(1.3169578969248166, "acosh(2)", true)
+        close(1.3169578969248166, "acosh(2)", false)
+        close(0.5493061443340548, "atanh(0.5)", true)
+        close(0.5493061443340548, "atanh(0.5)", false)
+    }
+    @Test fun inverseHyperbolicSineHandlesLargeNegativeInputs() {
+        close(-710.475860073944, "asinh(-1e308)")
+    }
     @Test fun evaluatesStoredAlphaVariables() {
         assertEquals(15.0, CalculatorEngine.evaluate("a+b", variables = mapOf("a" to 6.0, "b" to 9.0)), 1e-9)
     }
