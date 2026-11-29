@@ -39,7 +39,7 @@ def test_matrix_operations_and_validation():
 def test_statistics_rejects_non_finite_and_boolean_values():
     result = summarize([2, 4, 4, 6])
     assert result["mean"] == 4
-    assert result["population_variance"] == 2
+    assert result["population_variance"] == pytest.approx(2)
     with pytest.raises(ValueError):
         summarize([True, 2])
     with pytest.raises(ValueError):
