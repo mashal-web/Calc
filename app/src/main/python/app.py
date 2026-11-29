@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify, send_from_directory
 from calculator.engine import calculate
+from calculator.calculus import differentiate, integrate
 from calculator.equations import solve_equation
 from calculator.matrices import matrix_operation
 from calculator.conversions import convert_units
@@ -46,6 +47,26 @@ def api_calculate():
     except Exception:
         app.logger.exception("Calculation failed")
         return jsonify({"ok": False, "error": "Calculation could not be completed."}), 400
+
+
+@app.post("/api/calculus/differentiate")
+def api_differentiate():
+    data = request.get_json(silent=True) or {}
+    try:
+        result = differentiate(data.get("expression", ""), data.get("variable", "x"), data.get("at"))
+        return jsonify({"ok": True, "result": result})
+    except (ValueError, TypeError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.post("/api/calculus/integrate")
+def api_integrate():
+    data = request.get_json(silent=True) or {}
+    try:
+        result = integrate(data.get("expression", ""), data.get("variable", "x"), data.get("lower"), data.get("upper"))
+        return jsonify({"ok": True, "result": result})
+    except (ValueError, TypeError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
 
 @app.post("/api/equation")
 def api_equation():
