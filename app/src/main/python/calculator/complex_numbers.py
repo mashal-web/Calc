@@ -34,9 +34,9 @@ def complex_operation(operation, a_real, a_imaginary, b_real=0, b_imaginary=0):
         magnitude = abs(a)
         if not math.isfinite(magnitude):
             raise ValueError("Magnitude exceeds the supported numeric range.")
-        return {"real": magnitude, "imaginary": 0.0, "magnitude": magnitude, "argument_degrees": None}
+        return {"real": 0.0, "imaginary": 0.0, "magnitude": magnitude, "argument_degrees": None, "scalar": magnitude}
     elif operation == "argument":
-        return {"real": 0.0, "imaginary": math.degrees(cmath.phase(a)), "magnitude": abs(a), "argument_degrees": math.degrees(cmath.phase(a))}
+        return {"real": 0.0, "imaginary": 0.0, "magnitude": abs(a), "argument_degrees": math.degrees(cmath.phase(a)), "scalar": math.degrees(cmath.phase(a))}
     elif operation == "square_root":
         result = cmath.sqrt(a)
     else:
