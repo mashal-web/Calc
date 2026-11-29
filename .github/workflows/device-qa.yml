@@ -2,8 +2,6 @@ name: Android device usability QA
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["qa/**"]
   pull_request:
     branches: [main]
 
