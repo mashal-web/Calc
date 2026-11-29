@@ -2,13 +2,14 @@ const $ = id => document.getElementById(id);
 const safeJson = (value, fallback) => {
   try { return JSON.parse(value) ?? fallback; } catch { return fallback; }
 };
-const savedHistory = safeJson(localStorage.getItem("calvora-history") || localStorage.getItem("cw-history") || "[]", []);
+const savedHistory = safeJson(readStored("calvora-history", readStored("cw-history", "[]")), []);
 let lastAnswer = "0";
 let history = Array.isArray(savedHistory)
   ? savedHistory.filter(item => item && typeof item.expr === "string" && typeof item.result === "string").slice(0, 50)
   : [];
-const savedPrefs = safeJson(localStorage.getItem("calvora-prefs") || localStorage.getItem("cw-prefs") || "{}", {});
+const savedPrefs = safeJson(readStored("calvora-prefs", readStored("cw-prefs", "{}")), {});
 const prefs = savedPrefs && typeof savedPrefs === "object" && !Array.isArray(savedPrefs) ? savedPrefs : {};
+function readStored(key, fallback) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }
 function persist(key, value) { try { localStorage.setItem(key, value); } catch { /* Storage may be disabled or full. */ } }
 $("angle-mode").value = prefs.angle || "DEG"; $("precision").value = String(prefs.precision || 10);
 document.documentElement.dataset.theme = prefs.theme || "dark";
