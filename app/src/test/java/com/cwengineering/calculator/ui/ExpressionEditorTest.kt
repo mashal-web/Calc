@@ -6,15 +6,15 @@ import org.junit.Test
 
 class ExpressionEditorTest {
     @Test fun rightArrowMovesFromNumeratorToDenominator() {
-        assertEquals(5, moveExpressionCursor("()/()", 2, 1))
+        assertEquals(4, moveExpressionCursor("()/()", 2, 1))
     }
 
     @Test fun leftArrowMovesFromDenominatorToNumerator() {
-        assertEquals(2, moveExpressionCursor("()/()", 5, -1))
+        assertEquals(2, moveExpressionCursor("()/()", 4, -1))
     }
 
     @Test fun navigationRespectsNestedFractionBoundaries() {
-        assertEquals(8, moveExpressionCursor("(1+2)/()", 5, 1))
+        assertEquals(7, moveExpressionCursor("(1+2)/()", 5, 1))
     }
 
     @Test fun backspaceAtEmptyNumeratorRemovesWholeFractionTemplate() {
@@ -22,7 +22,7 @@ class ExpressionEditorTest {
     }
 
     @Test fun backspaceAtEmptyDenominatorRemovesWholeFractionTemplate() {
-        assertEquals("" to 0, deleteExpressionBefore("()/()", 6))
+        assertEquals("" to 0, deleteExpressionBefore("()/()", 5))
     }
 
     @Test fun backspaceInsideNonEmptyNumeratorRemovesOnlyPreviousCharacter() {
