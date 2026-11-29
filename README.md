@@ -14,6 +14,7 @@ CALVORA is an independent scientific-calculator project by **Emir Durrani**. The
 - Statistics, value tables, numerical equation root finding, matrices (up to 6×6), 2D/3D vector operations and basic complex-number operations.
 - Numerical differentiation (five-point central difference) and definite integration (composite Simpson method with an estimated error).
 - Symbolic differentiation and integration for real polynomials in x up to degree 12.
+- QR export for the current expression.
 - Optional on-device calculation history and persistent variable memory/settings.
 
 ## Python companion
