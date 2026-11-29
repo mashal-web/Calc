@@ -15,7 +15,9 @@ concurrency:
 jobs:
   instrumentation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -35,5 +37,6 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: Nexus 5
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -camera-back none
           script: gradle connectedDebugAndroidTest
