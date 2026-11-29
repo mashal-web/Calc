@@ -6,7 +6,8 @@ import org.junit.Test
 
 class CalculatorEngineTest {
     private fun close(expected: Double, expression: String, degrees: Boolean = true) {
-        assertEquals(expected, CalculatorEngine.evaluate(expression, degrees), 1e-9)
+        val actual = CalculatorEngine.evaluate(expression, degrees)
+        assertEquals("$expression (degrees=$degrees)", expected, actual, 1e-9)
     }
     @Test fun respectsOperatorPrecedence() = close(14.0, "2+3*4")
     @Test fun handlesParentheses() = close(20.0, "(2+3)*4")
