@@ -20,7 +20,6 @@ internal fun moveExpressionCursor(source: String, cursor: Int, direction: Int): 
         val numeratorStart = open + 1
         val denominatorStart = denominatorOpen + 1
         val numeratorEmpty = numeratorClose == numeratorStart
-        val denominatorEmpty = denominatorClose == denominatorStart
 
         if (direction > 0 && position == open) return numeratorStart
         if (direction > 0 && position == numeratorClose + 1) return denominatorStart
