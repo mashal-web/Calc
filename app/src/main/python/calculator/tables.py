@@ -1,12 +1,11 @@
 """Bounded x/y value-table generation."""
 import math
-from .engine import calculate
+import sympy as sp
 from .parser import parse_expression
 
 
 def generate_table(expression, start, end, step, angle_mode="DEG", max_rows=201):
-    expression = str(expression).strip()
-    if not expression or len(expression) > 300:
+    if not isinstance(expression, str) or not expression.strip() or len(expression) > 300:
         raise ValueError("Enter a function of x (maximum 300 characters).")
     try:
         start, end, step = float(start), float(end), float(step)
@@ -21,10 +20,9 @@ def generate_table(expression, start, end, step, angle_mode="DEG", max_rows=201)
     count = math.floor((end - start) / step + 1e-12) + 1
     if count < 1 or count > max_rows:
         raise ValueError(f"Table must contain between 1 and {max_rows} rows.")
-    symbol = __import__("sympy").Symbol("x")
+    symbol = sp.Symbol("x")
     parsed = parse_expression(expression, angle_mode=angle_mode)
-    free = parsed.free_symbols
-    if free - {symbol}:
+    if parsed.free_symbols - {symbol}:
         raise ValueError("Table function may use only variable x.")
     rows = []
     for index in range(count):
