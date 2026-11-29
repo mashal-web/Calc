@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -48,6 +50,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cwengineering.calculator.engine.CalculatorEngine
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
 
 private enum class KeyStyle { Number, Function, Operator, Utility, Accent, Danger }
 private data class CalcKey(
@@ -132,22 +137,65 @@ private val keyRows = listOf(
 
 @Composable
 fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
-    var expression by remember { mutableStateOf("") }
-    var cursor by remember { mutableStateOf(0) }
-    var result by remember { mutableStateOf("0") }
-    var answer by remember { mutableStateOf(0.0) }
-    var degrees by remember { mutableStateOf(true) }
+    val context = LocalContext.current
+    val preferences = remember(context) { context.getSharedPreferences("calvora_preferences", Context.MODE_PRIVATE) }
+    var expression by rememberSaveable { mutableStateOf("") }
+    var cursor by rememberSaveable { mutableStateOf(0) }
+    var result by rememberSaveable { mutableStateOf("0") }
+    var answer by rememberSaveable { mutableStateOf(0.0) }
+    var degrees by rememberSaveable { mutableStateOf(preferences.getBoolean("degrees", true)) }
+    var historyEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("history_enabled", true)) }
     var shifted by remember { mutableStateOf(false) }
     var alpha by remember { mutableStateOf(false) }
-    var variableX by remember { mutableStateOf(0.0) }
+    var variableX by rememberSaveable { mutableStateOf(preferences.getString("variable_x", "0")?.toDoubleOrNull() ?: 0.0) }
     var message by remember { mutableStateOf("Ready") }
     var showHistory by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var activeMenu by remember { mutableStateOf("HOME") }
-    val variableMemory = remember { mutableStateMapOf<String, Double>() }
+    val variableMemory = remember(preferences) {
+        mutableStateMapOf<String, Double>().apply {
+            runCatching { JSONObject(preferences.getString("variables", "{}") ?: "{}") }
+                .getOrDefault(JSONObject()).let { saved ->
+                    listOf("a", "b", "c", "d", "e", "f", "y", "z").forEach { key ->
+                        if (saved.has(key)) put(key, saved.optDouble(key))
+                    }
+                }
+        }
+    }
     var historyIndex by remember { mutableStateOf(-1) }
-    val history = remember { mutableStateListOf<Pair<String, String>>() }
+    val history = remember(preferences) {
+        mutableStateListOf<Pair<String, String>>().apply {
+            if (preferences.getBoolean("history_enabled", true)) {
+                runCatching { JSONArray(preferences.getString("history", "[]") ?: "[]") }
+                    .getOrDefault(JSONArray()).let { saved ->
+                        for (index in 0 until saved.length()) {
+                            val item = saved.optJSONObject(index) ?: continue
+                            add(item.optString("expression") to item.optString("result"))
+                        }
+                    }
+            }
+        }
+    }
+    LaunchedEffect(degrees) { preferences.edit().putBoolean("degrees", degrees).apply() }
+    LaunchedEffect(variableX) { preferences.edit().putString("variable_x", variableX.toString()).apply() }
+    LaunchedEffect(variableMemory.toMap()) {
+        val saved = JSONObject()
+        variableMemory.forEach { (key, value) -> saved.put(key, value) }
+        preferences.edit().putString("variables", saved.toString()).apply()
+    }
+    LaunchedEffect(historyEnabled, history.toList()) {
+        preferences.edit().putBoolean("history_enabled", historyEnabled).apply()
+        if (historyEnabled) {
+            val saved = JSONArray()
+            history.forEach { (expression, value) ->
+                saved.put(JSONObject().put("expression", expression).put("result", value))
+            }
+            preferences.edit().putString("history", saved.toString()).apply()
+        } else {
+            preferences.edit().remove("history").apply()
+        }
+    }
 
     val deep = if (darkTheme) Color(0xFF090A0C) else Color(0xFFF2F3F4)
     val glass = if (darkTheme) Color(0xFF191B1F) else Color(0xFFFFFFFF)
@@ -181,9 +229,11 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             val normalized = expression.replace("×", "*").replace("÷", "/").replace("−", "-")
             answer = CalculatorEngine.evaluate(normalized, degrees, variableMemory.toMap() + ("x" to variableX))
             result = CalculatorEngine.format(answer)
-            history.add(0, expression to result)
-            historyIndex = -1
-            if (history.size > 30) history.removeAt(history.lastIndex)
+            if (historyEnabled) {
+                history.add(0, expression to result)
+                historyIndex = -1
+                if (history.size > 30) history.removeAt(history.lastIndex)
+            }
             message = "Calculated"
         } catch (e: Exception) {
             result = "Error"
@@ -311,6 +361,10 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                         TextButton(onClick = { degrees = false }) { Text(if (!degrees) "✓ RAD" else "RAD", color = aqua) }
                     }
                     Text("Natural textbook display is enabled.", color = muted, fontSize = 12.sp)
+                    Text("Calculation history", color = muted, fontSize = 12.sp)
+                    TextButton(onClick = { historyEnabled = !historyEnabled; if (!historyEnabled) history.clear() }) {
+                        Text(if (historyEnabled) "✓ Save history on this device" else "History is off", color = aqua)
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done", color = aqua) } }
