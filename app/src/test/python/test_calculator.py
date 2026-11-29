@@ -102,3 +102,5 @@ def test_parser_bounds_expensive_expressions():
         calculate("2^1001")
     with pytest.raises(ValueError):
         calculate("171!")
+    with pytest.raises(ValueError):
+        calculate("factorial(2^100)")
