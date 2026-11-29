@@ -27,7 +27,7 @@ internal fun moveExpressionCursor(source: String, cursor: Int, direction: Int): 
         if (direction > 0 && numeratorEmpty && position == numeratorStart) return denominatorStart
 
         if (direction < 0 && position == denominatorStart) {
-            return if (numeratorEmpty) numeratorStart else numeratorClose + 1
+            return numeratorClose + 1
         }
         if (direction < 0 && position == denominatorClose + 1) return denominatorClose
     }
