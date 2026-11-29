@@ -2,13 +2,13 @@
   "id": "/",
   "name": "CALVORA Scientific Calculator",
   "short_name": "CALVORA",
-  "description": "Scientific calculator and engineering utilities by Mashal Khan.",
+  "description": "Scientific calculator and engineering tools by Emir Durrani.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1117",
-  "theme_color": "#111820",
+  "background_color": "#090a0c",
+  "theme_color": "#141619",
   "icons": [
     {
       "src": "/static/icons/cw-icon-192.png",
