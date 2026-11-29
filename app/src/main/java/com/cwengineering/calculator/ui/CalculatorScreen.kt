@@ -54,6 +54,7 @@ import java.util.Locale
 import com.cwengineering.calculator.engine.CalculatorEngine
 import com.cwengineering.calculator.engine.ComplexNumber
 import com.cwengineering.calculator.engine.EquationSolver
+import com.cwengineering.calculator.engine.ExactArithmetic
 import com.cwengineering.calculator.engine.MatrixTools
 import com.cwengineering.calculator.engine.NumericalCalculus
 import com.cwengineering.calculator.engine.PolynomialCalculus
@@ -152,6 +153,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var expression by rememberSaveable { mutableStateOf("") }
     var cursor by rememberSaveable { mutableStateOf(0) }
     var result by rememberSaveable { mutableStateOf("0") }
+    var exactResult by rememberSaveable { mutableStateOf("") }
     var answer by rememberSaveable { mutableStateOf(0.0) }
     var degrees by rememberSaveable { mutableStateOf(preferences.getBoolean("degrees", true)) }
     var historyEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("history_enabled", true)) }
@@ -275,7 +277,9 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     fun evaluate() {
         try {
             val normalized = expression.replace("×", "*").replace("÷", "/").replace("−", "-")
+            val exact = ExactArithmetic.evaluateOrNull(normalized)
             answer = CalculatorEngine.evaluate(normalized, degrees, variableMemory.toMap() + ("x" to variableX))
+            exactResult = exact?.takeIf { !it.isInteger }?.let { "EXACT  " + it.format() } ?: ""
             result = formatResult(answer)
             if (historyEnabled) {
                 history.add(0, expression to result)
@@ -284,6 +288,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             }
             message = "Calculated"
         } catch (e: Exception) {
+            exactResult = ""
             result = "Error"
             message = e.message?.substringBefore(" (position") ?: "Invalid expression"
         }
@@ -292,6 +297,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         expression = ""
         cursor = 0
         result = "0"
+        exactResult = ""
         message = "Ready"
     }
     fun handle(action: String) {
@@ -349,7 +355,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 insert(variable)
                 message = if (variableMemory.containsKey(variable)) "Variable $variable recalled" else "Variable $variable has no stored value"
             }
-            "DMS" -> { result = decimalToDms(answer); message = "Answer shown in degree-minute-second format" }
+            "DMS" -> { exactResult = ""; result = decimalToDms(answer); message = "Answer shown in degree-minute-second format" }
             "NEGATE" -> insertTemplate("(-")
             "FRACTION" -> {
                 insert("()/()")
