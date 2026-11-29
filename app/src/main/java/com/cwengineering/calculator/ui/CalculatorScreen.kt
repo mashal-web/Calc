@@ -3,6 +3,7 @@ package com.cwengineering.calculator.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -430,7 +432,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             }
 
             Column(
-                Modifier.fillMaxWidth().weight(1.35f)
+                Modifier.fillMaxWidth().weight(1.55f)
                     .clip(RoundedCornerShape(22.dp))
                     .background(if (darkTheme) Brush.linearGradient(listOf(Color(0xFF292C32), Color(0xFF17191D))) else Brush.linearGradient(listOf(Color.White, Color(0xFFE4EAF2))))
                     .border(1.dp, glassEdge, RoundedCornerShape(22.dp))
@@ -458,7 +460,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             }
 
             Column(
-                Modifier.fillMaxWidth().weight(5.7f),
+                Modifier.fillMaxWidth().weight(5.5f),
                 verticalArrangement = Arrangement.spacedBy(rowGap)
             ) {
                 keyRows.forEachIndexed { rowIndex, row ->
@@ -575,12 +577,16 @@ private fun NaturalExpressionDisplay(
     color: Color,
     modifier: Modifier = Modifier
 ) {
+    val horizontalState = rememberScrollState()
+    LaunchedEffect(expression, cursor) {
+        horizontalState.animateScrollTo(horizontalState.maxValue)
+    }
     NaturalExpressionContent(
         source = expression.ifEmpty { "0" },
         cursor = cursor,
         showCursor = expression.isNotEmpty(),
         color = color,
-        modifier = modifier
+        modifier = modifier.horizontalScroll(horizontalState)
     )
 }
 
@@ -601,9 +607,9 @@ private fun NaturalExpressionContent(
                 naturalize(source.substring(position)),
             modifier = modifier,
             color = color,
-            fontSize = 25.sp,
+            fontSize = 24.sp,
             textAlign = TextAlign.End,
-            maxLines = 3,
+            maxLines = 1,
             fontWeight = FontWeight.Medium
         )
         return
