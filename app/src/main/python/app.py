@@ -135,4 +135,4 @@ def start_server():
                     return True
         except Exception:
             time.sleep(0.25)
-    raise RuntimeError("CW Engineering local server failed to start")
+    raise RuntimeError("CALVORA local server failed to start")
