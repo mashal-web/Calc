@@ -62,6 +62,7 @@ import com.cwengineering.calculator.engine.StatisticsTools
 import com.cwengineering.calculator.engine.TableTools
 import com.cwengineering.calculator.engine.VectorTools
 import android.content.Context
+import android.app.Activity
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -352,7 +353,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             "E" -> insert("e")
             "I" -> { activeMenu = "COMPLEX"; showMenu = true; message = "Complex number tools" }
             "INSERT" -> { overwriteMode = !overwriteMode; message = if (overwriteMode) "Overwrite mode" else "Insert mode" }
-            "OFF" -> message = "Power off is unavailable in the app"
+            "OFF" -> (context as? Activity)?.finish()
             "ALPHA_A", "ALPHA_B", "ALPHA_C", "ALPHA_D", "ALPHA_E", "ALPHA_F", "ALPHA_Y", "ALPHA_Z" -> {
                 val variable = action.removePrefix("ALPHA_").lowercase()
                 insert(variable)
