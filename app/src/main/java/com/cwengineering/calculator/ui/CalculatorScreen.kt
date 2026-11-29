@@ -61,6 +61,7 @@ import com.cwengineering.calculator.engine.ExactArithmetic
 import com.cwengineering.calculator.engine.MatrixTools
 import com.cwengineering.calculator.engine.NumericalCalculus
 import com.cwengineering.calculator.engine.PolynomialCalculus
+import com.cwengineering.calculator.engine.RegressionTools
 import com.cwengineering.calculator.engine.StatisticsTools
 import com.cwengineering.calculator.engine.TableTools
 import com.cwengineering.calculator.engine.VectorTools
