@@ -21,8 +21,8 @@ internal fun moveExpressionCursor(source: String, cursor: Int, direction: Int): 
         val numeratorStart = open + 1
         val denominatorStart = denominatorOpen + 1
 
-        if (direction > 0 && position == numeratorClose) return denominatorStart
-        if (direction < 0 && position == denominatorStart) return numeratorClose
+        if (direction > 0 && position == numeratorClose + 1) return denominatorStart
+        if (direction < 0 && position == denominatorStart) return numeratorClose + 1
         // Skip the structural characters when navigating from outside the fraction.
         if (direction > 0 && position == open) return numeratorStart
         if (direction < 0 && position == denominatorClose + 1) return denominatorClose
@@ -50,7 +50,7 @@ internal fun deleteExpressionBefore(source: String, cursor: Int): Pair<String, I
         val denominatorClose = matchingClose(source, denominatorOpen) ?: continue
         val numeratorEmpty = numeratorClose == open + 1
         val denominatorEmpty = denominatorClose == denominatorOpen + 1
-        val atEmptyNumerator = numeratorEmpty && position == numeratorClose
+        val atEmptyNumerator = numeratorEmpty && position == numeratorClose + 1
         val atEmptyDenominator = denominatorEmpty && position == denominatorClose
         if (atEmptyNumerator || atEmptyDenominator) {
             val updated = source.removeRange(open, denominatorClose + 1)
