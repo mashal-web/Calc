@@ -337,6 +337,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             "UP", "PAGE_UP" -> {
                 if (history.isNotEmpty()) {
                     historyIndex = (historyIndex + 1).coerceAtMost(history.lastIndex)
+                    exactResult = ""
                     expression = history[historyIndex].first
                     cursor = expression.length
                     message = "History: older calculation"
@@ -345,11 +346,13 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             "DOWN", "PAGE_DOWN" -> {
                 if (historyIndex > 0) {
                     historyIndex--
+                    exactResult = ""
                     expression = history[historyIndex].first
                     cursor = expression.length
                     message = "History: newer calculation"
                 } else if (historyIndex == 0) {
                     historyIndex = -1
+                    exactResult = ""
                     expression = ""
                     cursor = 0
                     message = "Current entry"
