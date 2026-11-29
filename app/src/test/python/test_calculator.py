@@ -126,6 +126,8 @@ def test_vector_large_values_remain_stable_or_fail_cleanly():
     "/api/convert",
     "/api/statistics",
     "/api/vector",
+    "/api/table",
+    "/api/complex",
     "/api/base",
 ])
 def test_api_rejects_non_object_json_without_server_error(path):
@@ -163,6 +165,10 @@ def test_vector_table_and_complex_api_features():
     assert complex_result.status_code == 200
     assert complex_result.get_json()["result"]["real"] == pytest.approx(5)
     assert complex_result.get_json()["result"]["imaginary"] == pytest.approx(5)
+    magnitude = client.post("/api/complex", json={"operation": "magnitude", "a_real": 3, "a_imaginary": 4})
+    assert magnitude.get_json()["result"]["scalar"] == pytest.approx(5)
+    argument = client.post("/api/complex", json={"operation": "argument", "a_real": 0, "a_imaginary": 1})
+    assert argument.get_json()["result"]["scalar"] == pytest.approx(90)
 
 
 def test_new_mode_apis_reject_invalid_inputs():
