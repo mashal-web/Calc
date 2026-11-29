@@ -411,12 +411,11 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         Column(
             Modifier.fillMaxSize()
                 .background(if (darkTheme) Brush.verticalGradient(listOf(Color(0xFF191B1F), Color(0xFF090A0C))) else Brush.verticalGradient(listOf(Color(0xFFF7F7F8), Color(0xFFE9EAEC))))
-                .padding(horizontal = horizontalInset, vertical = if (compact) 5.dp else 9.dp)
-                .then(if (ultraCompact) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                .padding(horizontal = horizontalInset, vertical = if (compact) 3.dp else 9.dp),
             verticalArrangement = Arrangement.spacedBy(rowGap)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().height(if (ultraCompact) 40.dp else 48.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -442,8 +441,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             }
 
             Column(
-                Modifier.fillMaxWidth()
-                    .then(if (ultraCompact) Modifier.height(126.dp) else Modifier.weight(1.55f))
+                Modifier.fillMaxWidth().weight(if (ultraCompact) 1.0f else 1.55f)
                     .clip(RoundedCornerShape(22.dp))
                     .background(if (darkTheme) Brush.linearGradient(listOf(Color(0xFF292C32), Color(0xFF17191D))) else Brush.linearGradient(listOf(Color.White, Color(0xFFE4EAF2))))
                     .border(1.dp, glassEdge, RoundedCornerShape(22.dp))
@@ -471,14 +469,12 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             }
 
             Column(
-                Modifier.fillMaxWidth()
-                    .then(if (ultraCompact) Modifier else Modifier.weight(5.5f)),
+                Modifier.fillMaxWidth().weight(if (ultraCompact) 5.5f else 5.5f),
                 verticalArrangement = Arrangement.spacedBy(rowGap)
             ) {
                 keyRows.forEachIndexed { rowIndex, row ->
                     Row(
-                        Modifier.fillMaxWidth()
-                            .then(if (ultraCompact) Modifier.height(48.dp) else Modifier.weight(1f)),
+                        Modifier.fillMaxWidth().weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(if (narrow) 3.dp else 5.dp)
                     ) {
                         row.forEach { key ->
