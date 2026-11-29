@@ -11,6 +11,12 @@ class CalculatorModesTest {
         assertEquals(2.0, result.median, 1e-12)
         assertEquals(listOf(2.0), result.modes)
         assertEquals(0.5, result.populationVariance, 1e-12)
+        val large = StatisticsTools.summarize(listOf(1e308, 1e308))
+        assertEquals(1e308, large.mean, 1e294)
+        assertEquals(0.0, large.populationStandardDeviation, 0.0)
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            StatisticsTools.summarize(listOf(1e308, -1e308))
+        }
     }
 
     @Test fun generatesBoundedValueTable() {
