@@ -16,7 +16,7 @@ class PersistenceRulesTest {
     @Test
     fun cursorIsClampedToRestoredExpressionBounds() {
         assertEquals(0, PersistenceRules.clampCursor(-4, "2+2"))
-        assertEquals(4, PersistenceRules.clampCursor(99, "2+2"))
+        assertEquals(3, PersistenceRules.clampCursor(99, "2+2"))
         assertEquals(2, PersistenceRules.clampCursor(2, "2+2"))
     }
 
