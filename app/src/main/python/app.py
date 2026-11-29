@@ -7,13 +7,19 @@ from calculator.conversions import convert_units
 from calculator.statistics import summarize
 from calculator.vectors import vector_operation
 from calculator.number_systems import convert_base
-from calculator.validation import APIError
 
 import os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, template_folder=os.path.join(ROOT, "templates"), static_folder=os.path.join(ROOT, "static"))
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
+
+
+def _json_payload():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise ValueError("Send a JSON object.")
+    return data
 
 @app.get("/")
 def index():
@@ -36,10 +42,10 @@ def health():
 
 @app.post("/api/calculate")
 def api_calculate():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict) or not isinstance(data.get("expression"), str):
-        return jsonify({"ok": False, "error": "Send JSON with an expression string."}), 400
     try:
+        data = _json_payload()
+        if not isinstance(data.get("expression"), str):
+            raise ValueError("Send JSON with an expression string.")
         result = calculate(data["expression"], angle_mode=data.get("angle_mode", "DEG"), precision=data.get("precision", 10))
         return jsonify({"ok": True, **result})
     except (ValueError, ZeroDivisionError, TypeError) as exc:
@@ -51,7 +57,7 @@ def api_calculate():
 
 @app.post("/api/calculus/differentiate")
 def api_differentiate():
-    data = request.get_json(silent=True) or {}
+    data = _json_payload()
     try:
         result = differentiate(data.get("expression", ""), data.get("variable", "x"), data.get("at"), data.get("angle_mode", "DEG"))
         return jsonify({"ok": True, "result": result})
