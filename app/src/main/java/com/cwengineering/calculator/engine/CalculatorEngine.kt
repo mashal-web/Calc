@@ -163,7 +163,11 @@ private class Parser(
         return when (name) {
             "sin" -> sin(first * angle)
             "cos" -> cos(first * angle)
-            "tan" -> tan(first * angle)
+            "tan" -> {
+                val radians = first * angle
+                requireDomain(abs(cos(radians)) > 1e-12, "Tangent is undefined at this angle")
+                tan(radians)
+            }
             "asin" -> { requireDomain(first in -1.0..1.0, "asin input must be between -1 and 1"); asin(first) / angle }
             "acos" -> { requireDomain(first in -1.0..1.0, "acos input must be between -1 and 1"); acos(first) / angle }
             "atan" -> atan(first) / angle
@@ -175,14 +179,17 @@ private class Parser(
                 val value = if (magnitude > Double.MAX_VALUE / 2.0) {
                     ln(magnitude) + ln(2.0)
                 } else {
-                    ln(magnitude + hypot(magnitude, 1.0))
+                    ln1p(magnitude + magnitude * magnitude / (1.0 + hypot(magnitude, 1.0)))
                 }
                 Math.copySign(value, first)
             }
             "acosh" -> {
                 requireDomain(first >= 1.0, "acosh input must be at least 1")
                 if (first > Double.MAX_VALUE / 2.0) ln(first) + ln(2.0)
-                else ln(first + sqrt(first - 1.0) * sqrt(first + 1.0))
+                else {
+                    val offset = first - 1.0
+                    ln1p(offset + sqrt(offset) * sqrt(first + 1.0))
+                }
             }
             "atanh" -> {
                 requireDomain(first > -1.0 && first < 1.0, "atanh input must be between -1 and 1")
