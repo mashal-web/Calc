@@ -108,3 +108,10 @@ def test_parser_bounds_expensive_expressions():
         calculate("171!")
     with pytest.raises(ValueError):
         calculate("factorial(2^100)")
+
+def test_vector_large_values_remain_stable_or_fail_cleanly():
+    assert vector_operation("angle", [1e308, 0], [1e308, 1e308]) == pytest.approx(45)
+    with pytest.raises(ValueError):
+        vector_operation("add", [1e308], [1e308])
+    with pytest.raises(ValueError):
+        vector_operation("unit", [1.7e308, 1.7e308])
