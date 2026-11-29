@@ -550,7 +550,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             OutlinedTextField(value = statisticsInput, onValueChange = { statisticsInput = it }, label = { Text("Data") }, modifier = Modifier.fillMaxWidth())
                             TextButton(onClick = {
                                 runCatching {
-                                    val values = statisticsInput.split(",", ";", " ").filter { it.isNotBlank() }
+                                    val values = statisticsInput.split(Regex("[,;\\s]+")).filter { it.isNotBlank() }
                                         .map { it.trim().toDoubleOrNull()?.takeIf { value -> value.isFinite() } ?: error("Enter finite numeric values") }
                                     val stats = StatisticsTools.summarize(values)
                                     modeOutput = "n = " + stats.count +
