@@ -5,7 +5,7 @@ import java.math.BigInteger
 import java.math.MathContext
 
 /** Exact rational arithmetic for arithmetic-only expressions. Unsupported functions fall back to the numeric engine. */
-data class ExactRational private constructor(val numerator: BigInteger, val denominator: BigInteger) {
+class ExactRational private constructor(val numerator: BigInteger, val denominator: BigInteger) {
     val isInteger: Boolean get() = denominator == BigInteger.ONE
 
     operator fun plus(other: ExactRational) = of(
