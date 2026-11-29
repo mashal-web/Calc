@@ -156,9 +156,10 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         message = "Editing"
     }
     fun deleteBefore() {
-        if (cursor > 0) {
-            expression = expression.removeRange(cursor - 1, cursor)
-            cursor--
+        val edit = deleteExpressionBefore(expression, cursor)
+        if (edit != null) {
+            expression = edit.first
+            cursor = edit.second
             message = "Editing"
         }
     }
@@ -206,8 +207,8 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 }
             }
             "BACK", "DEL" -> deleteBefore()
-            "LEFT" -> cursor = (cursor - 1).coerceAtLeast(0)
-            "RIGHT" -> cursor = (cursor + 1).coerceAtMost(expression.length)
+            "LEFT" -> cursor = moveExpressionCursor(expression, cursor, -1)
+            "RIGHT" -> cursor = moveExpressionCursor(expression, cursor, 1)
             "UP", "PAGE_UP" -> {
                 if (history.isNotEmpty()) {
                     historyIndex = (historyIndex + 1).coerceAtMost(history.lastIndex)
