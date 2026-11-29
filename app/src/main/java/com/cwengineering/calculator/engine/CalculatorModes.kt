@@ -209,9 +209,15 @@ data class ComplexNumber(val real: Double, val imaginary: Double) {
     fun argumentRadians() = kotlin.math.atan2(imaginary, real)
     fun squareRoot(): ComplexNumber {
         val magnitude = magnitude()
-        val realPart = sqrt(maxOf(0.0, (magnitude + real) / 2.0))
-        val imaginaryPart = Math.copySign(sqrt(maxOf(0.0, (magnitude - real) / 2.0)), imaginary)
-        return ComplexNumber(realPart, imaginaryPart)
+        return if (real >= 0.0) {
+            val realPart = sqrt(magnitude / 2.0 + real / 2.0)
+            val imaginaryPart = if (realPart == 0.0) 0.0 else imaginary / (2.0 * realPart)
+            ComplexNumber(realPart, imaginaryPart)
+        } else {
+            val imaginaryPart = Math.copySign(sqrt(magnitude / 2.0 - real / 2.0), imaginary)
+            val realPart = if (imaginaryPart == 0.0) 0.0 else abs(imaginary) / (2.0 * abs(imaginaryPart))
+            ComplexNumber(realPart, imaginaryPart)
+        }
     }
     fun format(): String = when {
         imaginary == 0.0 -> CalculatorEngine.format(real)
