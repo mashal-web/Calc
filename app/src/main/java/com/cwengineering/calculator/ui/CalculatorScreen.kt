@@ -170,7 +170,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     }
     var degrees by rememberSaveable { mutableStateOf(preferences.getBoolean("degrees", true)) }
     var historyEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("history_enabled", true)) }
-    var overwriteMode by rememberSaveable { mutableStateOf(false) }
+    var overwriteMode by rememberSaveable { mutableStateOf(preferences.getBoolean("draft_overwrite_mode", false)) }
     var resultFormat by rememberSaveable {
         mutableStateOf(preferences.getString("result_format", "NORM")?.takeIf { it in setOf("NORM", "SCI", "FIX") } ?: "NORM")
     }
