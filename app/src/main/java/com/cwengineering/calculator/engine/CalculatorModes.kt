@@ -50,6 +50,51 @@ object StatisticsTools {
 
 data class TableValue(val x: Double, val y: Double)
 
+data class LinearRegressionSummary(
+    val count: Int,
+    val slope: Double,
+    val intercept: Double,
+    val correlation: Double?,
+    val coefficientOfDetermination: Double?,
+    val xMean: Double,
+    val yMean: Double
+)
+
+object RegressionTools {
+    fun linear(xValues: List<Double>, yValues: List<Double>): LinearRegressionSummary {
+        require(xValues.size == yValues.size && xValues.size in 2..10000) {
+            "Provide 2–10,000 paired x and y values"
+        }
+        require(xValues.all { it.isFinite() } && yValues.all { it.isFinite() }) {
+            "Regression values must be finite"
+        }
+        val xScale = xValues.maxOf { abs(it) }
+        val yScale = yValues.maxOf { abs(it) }
+        require(xScale > 0.0) { "Regression requires at least two distinct x values" }
+        val xs = xValues.map { it / xScale }
+        val ys = if (yScale == 0.0) yValues else yValues.map { it / yScale }
+        val xMeanN = xs.average()
+        val yMeanN = ys.average()
+        val centeredX = xs.map { it - xMeanN }
+        val centeredY = ys.map { it - yMeanN }
+        val varianceX = centeredX.sumOf { it * it }
+        require(varianceX > 1e-28) { "Regression requires at least two distinct x values" }
+        val covariance = centeredX.indices.sumOf { centeredX[it] * centeredY[it] }
+        val varianceY = centeredY.sumOf { it * it }
+        val normalizedSlope = covariance / varianceX
+        val slope = if (yScale == 0.0) 0.0 else (yScale / xScale) * normalizedSlope
+        val xMean = xMeanN * xScale
+        val yMean = yMeanN * yScale
+        val intercept = yMean - slope * xMean
+        require(slope.isFinite() && intercept.isFinite()) { "Regression result exceeds the supported numeric range" }
+        val correlation = if (varianceY > 0.0) {
+            (covariance / kotlin.math.sqrt(varianceX * varianceY)).coerceIn(-1.0, 1.0)
+        } else null
+        val rSquared = correlation?.let { it * it }
+        return LinearRegressionSummary(xValues.size, slope, intercept, correlation, rSquared, xMean, yMean)
+    }
+}
+
 object TableTools {
     fun generate(expression: String, start: Double, end: Double, step: Double, degrees: Boolean = true, maxRows: Int = 201): List<TableValue> {
         require(start.isFinite() && end.isFinite() && step.isFinite()) { "Table values must be finite" }
@@ -116,6 +161,14 @@ object MatrixTools {
         return result
     }
 
+    fun subtract(left: List<List<Double>>, right: List<List<Double>>): List<List<Double>> {
+        val a = checked(left); val b = checked(right)
+        require(a.size == b.size && a[0].size == b[0].size) { "Subtraction requires equal dimensions" }
+        val result = a.indices.map { i -> a[i].indices.map { j -> a[i][j] - b[i][j] } }
+        require(result.flatten().all { it.isFinite() }) { "Matrix result exceeds the supported numeric range" }
+        return result
+    }
+
     fun multiply(left: List<List<Double>>, right: List<List<Double>>): List<List<Double>> {
         val a = checked(left); val b = checked(right)
         require(a[0].size == b.size) { "Columns of A must equal rows of B" }
@@ -124,6 +177,37 @@ object MatrixTools {
         }
         require(result.flatten().all { it.isFinite() }) { "Matrix result exceeds the supported numeric range" }
         return result
+    }
+
+    /** Solves A·x=b using partial-pivot Gaussian elimination. */
+    fun solve(left: List<List<Double>>, right: List<List<Double>>): List<Double> {
+        val source = checked(left)
+        val rhs = checked(right)
+        require(source.size == source[0].size) { "Linear-system matrix A must be square" }
+        require(rhs.size == source.size && rhs[0].size == 1) { "B must be a single-column vector matching A" }
+        val n = source.size
+        val scale = source.maxOf { row -> row.maxOf { abs(it) } }
+        require(scale > 0.0) { "Linear system is singular" }
+        val a = Array(n) { row -> DoubleArray(n + 1) { col ->
+            if (col < n) source[row][col] else rhs[row][0]
+        } }
+        for (column in 0 until n) {
+            val pivot = (column until n).maxByOrNull { abs(a[it][column]) }!!
+            require(abs(a[pivot][column]) > scale * 1e-14) { "Linear system is singular or numerically unstable" }
+            if (pivot != column) { val tmp = a[pivot]; a[pivot] = a[column]; a[column] = tmp }
+            for (row in column + 1 until n) {
+                val factor = a[row][column] / a[column][column]
+                for (j in column until n + 1) a[row][j] -= factor * a[column][j]
+            }
+        }
+        val solution = DoubleArray(n)
+        for (row in n - 1 downTo 0) {
+            var value = a[row][n]
+            for (column in row + 1 until n) value -= a[row][column] * solution[column]
+            solution[row] = value / a[row][row]
+        }
+        require(solution.all { it.isFinite() }) { "Solution exceeds the supported numeric range" }
+        return solution.toList()
     }
 
     fun determinant(input: List<List<Double>>): Double {
@@ -194,6 +278,35 @@ object VectorTools {
         require(result.isFinite()) { "Vector result exceeds the supported numeric range" }
         return result
     }
+    fun add(left: List<Double>, right: List<Double>): List<Double> {
+        val a = checked(left); val b = checked(right)
+        require(a.size == b.size) { "Vectors must have equal dimensions" }
+        return a.indices.map { a[it] + b[it] }.also {
+            require(it.all { value -> value.isFinite() }) { "Vector result exceeds the supported numeric range" }
+        }
+    }
+    fun subtract(left: List<Double>, right: List<Double>): List<Double> {
+        val a = checked(left); val b = checked(right)
+        require(a.size == b.size) { "Vectors must have equal dimensions" }
+        return a.indices.map { a[it] - b[it] }.also {
+            require(it.all { value -> value.isFinite() }) { "Vector result exceeds the supported numeric range" }
+        }
+    }
+    fun unit(values: List<Double>): List<Double> {
+        val vector = checked(values)
+        val length = magnitude(vector)
+        require(length > 0.0 && length.isFinite()) { "A zero vector has no unit direction" }
+        return vector.map { it / length }
+    }
+    fun projection(left: List<Double>, onto: List<Double>): List<Double> {
+        val a = checked(left); val b = checked(onto)
+        require(a.size == b.size) { "Vectors must have equal dimensions" }
+        val direction = unit(b)
+        val component = dot(a, direction)
+        return direction.map { it * component }.also {
+            require(it.all { value -> value.isFinite() }) { "Projection exceeds the supported numeric range" }
+        }
+    }
     fun cross(left: List<Double>, right: List<Double>): List<Double> {
         val a = checked(left); val b = checked(right)
         require(a.size == 3 && b.size == 3) { "Cross product requires 3D vectors" }
@@ -229,6 +342,31 @@ data class ComplexNumber(val real: Double, val imaginary: Double) {
     fun conjugate() = ComplexNumber(real, -imaginary)
     fun magnitude() = hypot(real, imaginary)
     fun argumentRadians() = kotlin.math.atan2(imaginary, real)
+    fun argumentDegrees() = Math.toDegrees(argumentRadians())
+    fun square() = this * this
+    fun reciprocal() = ComplexNumber(1.0, 0.0) / this
+    fun integerPower(exponent: Int): ComplexNumber {
+        require(exponent in -100..100) { "Complex integer powers are limited to −100…100" }
+        if (exponent == 0) return ComplexNumber(1.0, 0.0)
+        var base = if (exponent < 0) reciprocal() else this
+        var power = kotlin.math.abs(exponent)
+        var result = ComplexNumber(1.0, 0.0)
+        while (power > 0) {
+            if (power and 1 == 1) result *= base
+            power = power ushr 1
+            if (power > 0) base *= base
+        }
+        return result
+    }
+    companion object {
+        fun fromPolar(magnitude: Double, angleDegrees: Double): ComplexNumber {
+            require(magnitude.isFinite() && magnitude >= 0.0 && angleDegrees.isFinite()) {
+                "Polar values must be finite and magnitude cannot be negative"
+            }
+            val angle = Math.toRadians(angleDegrees)
+            return ComplexNumber(magnitude * kotlin.math.cos(angle), magnitude * kotlin.math.sin(angle))
+        }
+    }
     fun squareRoot(): ComplexNumber {
         val magnitude = magnitude()
         return if (real >= 0.0) {
