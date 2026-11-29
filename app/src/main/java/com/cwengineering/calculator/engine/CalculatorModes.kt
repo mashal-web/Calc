@@ -78,7 +78,7 @@ object RegressionTools {
         val centeredX = xs.map { it - xMeanN }
         val centeredY = ys.map { it - yMeanN }
         val varianceX = centeredX.sumOf { it * it }
-        require(varianceX > 1e-28) { "Regression requires at least two distinct x values" }
+        require(varianceX > 0.0) { "Regression requires at least two distinct x values" }
         val covariance = centeredX.indices.sumOf { centeredX[it] * centeredY[it] }
         val varianceY = centeredY.sumOf { it * it }
         val normalizedSlope = covariance / varianceX
@@ -391,7 +391,7 @@ data class ComplexNumber(val real: Double, val imaginary: Double) {
         var power = kotlin.math.abs(exponent)
         var result = ComplexNumber(1.0, 0.0)
         while (power > 0) {
-            if (power and 1 == 1) result *= base
+            if ((power and 1) == 1) result *= base
             power = power ushr 1
             if (power > 0) base *= base
         }
