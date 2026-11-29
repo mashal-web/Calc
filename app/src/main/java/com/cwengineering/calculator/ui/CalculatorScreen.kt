@@ -52,6 +52,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import com.cwengineering.calculator.engine.CalculatorEngine
+import com.cwengineering.calculator.engine.ComplexNumber
+import com.cwengineering.calculator.engine.EquationSolver
+import com.cwengineering.calculator.engine.MatrixTools
+import com.cwengineering.calculator.engine.NumericalCalculus
+import com.cwengineering.calculator.engine.StatisticsTools
+import com.cwengineering.calculator.engine.TableTools
+import com.cwengineering.calculator.engine.VectorTools
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
