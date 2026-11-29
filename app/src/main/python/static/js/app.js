@@ -40,3 +40,51 @@ renderHistory();
 
 $("derivative-btn").onclick=async()=>{try{const at=$("calculus-at").value.trim();const j=await api("/api/calculus/differentiate",{expression:$("calculus-expression").value,variable:$("calculus-variable").value,at:at||null,angle_mode:$("angle-mode").value});const r=j.result;$("derivative-output").textContent="d/d"+r.variable+" = "+r.exact+(r.approx!==null?"  |  at "+r.variable+"="+r.evaluated_at+" ≈ "+r.approx:"");}catch(e){$("derivative-output").textContent=e.message;}};
 $("integral-btn").onclick=async()=>{try{const lower=$("calculus-lower").value.trim(),upper=$("calculus-upper").value.trim();const j=await api("/api/calculus/integrate",{expression:$("calculus-expression").value,variable:$("calculus-variable").value,lower:lower||null,upper:upper||null,angle_mode:$("angle-mode").value});const r=j.result;$("integral-output").textContent=(r.definite?"Definite: ":"∫ = ")+r.exact+(r.approx!==null?"  |  ≈ "+r.approx:"");}catch(e){$("integral-output").textContent=e.message;}};
+
+
+function vectorValues(id) {
+  const parts = $(id).value.split(",");
+  if (!parts.length || parts.some(part => !part.trim())) throw new Error("Enter comma-separated vector components.");
+  const values = parts.map(part => Number(part.trim()));
+  if (values.some(value => !Number.isFinite(value))) throw new Error("Vector components must be finite numbers.");
+  return values;
+}
+$("vector-btn").onclick = async () => {
+  try {
+    const operation = $("vector-op").value;
+    const a = vectorValues("vector-a");
+    const b = ["add", "subtract", "dot", "cross", "angle"].includes(operation) ? vectorValues("vector-b") : null;
+    const j = await api("/api/vector", {operation, a, b});
+    $("vector-output").textContent = Array.isArray(j.result) ? "[" + j.result.join(", ") + "]" : String(j.result);
+  } catch (e) { $("vector-output").textContent = e.message; }
+};
+$("table-btn").onclick = async () => {
+  try {
+    const j = await api("/api/table", {
+      expression: $("table-expression").value,
+      start: $("table-start").value,
+      end: $("table-end").value,
+      step: $("table-step").value,
+      angle_mode: $("angle-mode").value
+    });
+    $("table-output").textContent = "x       f(x)\n" + j.rows.map(row => String(row.x) + "       " + Number(row.y.toPrecision(10))).join("\n");
+  } catch (e) { $("table-output").textContent = e.message; }
+};
+$("complex-btn").onclick = async () => {
+  try {
+    const j = await api("/api/complex", {
+      operation: $("complex-op").value,
+      a_real: $("complex-ar").value,
+      a_imaginary: $("complex-ai").value,
+      b_real: $("complex-br").value,
+      b_imaginary: $("complex-bi").value
+    });
+    const r = j.result;
+    if (r.scalar !== undefined) {
+      $("complex-output").textContent = ($("complex-op").value === "magnitude" ? "Magnitude: " : "Argument: ") + Number(r.scalar.toPrecision(10)) + ($("complex-op").value === "argument" ? "°" : "");
+    } else {
+      const formatted = (real, imaginary) => String(Number(real.toPrecision(10))) + (imaginary < 0 ? " - " : " + ") + String(Number(Math.abs(imaginary).toPrecision(10))) + "i";
+      $("complex-output").textContent = formatted(r.real, r.imaginary) + "  |  magnitude: " + Number(r.magnitude.toPrecision(10)) + (r.argument_degrees === null ? "" : "  |  argument: " + Number(r.argument_degrees.toPrecision(8)) + "°");
+    }
+  } catch (e) { $("complex-output").textContent = e.message; }
+};

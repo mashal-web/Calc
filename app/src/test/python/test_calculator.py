@@ -126,6 +126,8 @@ def test_vector_large_values_remain_stable_or_fail_cleanly():
     "/api/convert",
     "/api/statistics",
     "/api/vector",
+    "/api/table",
+    "/api/complex",
     "/api/base",
 ])
 def test_api_rejects_non_object_json_without_server_error(path):
@@ -144,3 +146,35 @@ def test_symbolic_integration_respects_radian_mode():
     result = integrate("sin(x)", lower=0, upper="pi", angle_mode="RAD")
     assert result["exact"] == "2"
     assert float(result["approx"]) == pytest.approx(2)
+
+
+def test_vector_table_and_complex_api_features():
+    client = app.test_client()
+    vector = client.post("/api/vector", json={"operation": "cross", "a": [1, 0, 0], "b": [0, 1, 0]})
+    assert vector.status_code == 200
+    assert vector.get_json()["result"] == [0, 0, 1]
+
+    table = client.post("/api/table", json={"expression": "x^2", "start": -1, "end": 1, "step": 1})
+    assert table.status_code == 200
+    assert [row["y"] for row in table.get_json()["rows"]] == [1, 0, 1]
+
+    complex_result = client.post("/api/complex", json={
+        "operation": "multiply", "a_real": 1, "a_imaginary": 2,
+        "b_real": 3, "b_imaginary": -1
+    })
+    assert complex_result.status_code == 200
+    assert complex_result.get_json()["result"]["real"] == pytest.approx(5)
+    assert complex_result.get_json()["result"]["imaginary"] == pytest.approx(5)
+    magnitude = client.post("/api/complex", json={"operation": "magnitude", "a_real": 3, "a_imaginary": 4})
+    assert magnitude.get_json()["result"]["scalar"] == pytest.approx(5)
+    argument = client.post("/api/complex", json={"operation": "argument", "a_real": 0, "a_imaginary": 1})
+    assert argument.get_json()["result"]["scalar"] == pytest.approx(90)
+
+
+def test_new_mode_apis_reject_invalid_inputs():
+    client = app.test_client()
+    assert client.post("/api/table", json={"expression": "x", "start": 0, "end": 10, "step": 0}).status_code == 400
+    assert client.post("/api/table", json={"expression": "__import__('os')", "start": 0, "end": 1, "step": 1}).status_code == 400
+    assert client.post("/api/complex", json={"operation": "divide", "a_real": 1, "a_imaginary": 1, "b_real": 0, "b_imaginary": 0}).status_code == 400
+    assert client.post("/api/complex", json={"operation": "add", "a_real": True, "a_imaginary": 0}).status_code == 400
+    assert client.post("/api/vector", json={"operation": "cross", "a": [1, 2], "b": [3, 4]}).status_code == 400

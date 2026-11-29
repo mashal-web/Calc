@@ -30,6 +30,8 @@ The Flask/SymPy companion provides:
 - Symbolic differentiation and integration, with numerical evaluation for supported definite integrals.
 - Equation solving, matrices, statistics, vectors, unit conversions and base conversions.
 - Responsive monochrome web interface and a service-worker offline shell.
+- Web tools for equation solving, matrices, statistics, vectors, complex arithmetic, bounded function tables, calculus, unit conversion and number-base conversion.
+- Complex expressions use dedicated real/imaginary component inputs; the primary expression parser remains a real-valued calculator.
 
 Run it locally from the repository root:
 
