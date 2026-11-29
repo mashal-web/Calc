@@ -54,6 +54,10 @@ class CalculatorModesTest {
         assertEquals(0.0, root.real, 1e-12)
         assertEquals(2.0, root.imaginary, 1e-12)
         assertEquals("1 + 2i", a.format())
+        val largeRoot = ComplexNumber(1e308, 1e308).squareRoot()
+        val squared = largeRoot * largeRoot
+        assertEquals(1e308, squared.real, 1e294)
+        assertEquals(1e308, squared.imaginary, 1e294)
     }
 
     @Test fun rejectsInvalidModeInputs() {
