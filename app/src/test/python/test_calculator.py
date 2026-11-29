@@ -1,0 +1,68 @@
+import math
+import pytest
+
+from calculator.engine import calculate
+from calculator.equations import solve_equation
+from calculator.matrices import matrix_operation
+from calculator.conversions import convert_units
+from calculator.statistics import summarize
+from calculator.vectors import vector_operation
+from calculator.number_systems import convert_base
+from app import app
+
+
+def test_calculator_arithmetic_and_angles():
+    assert calculate("2+3*4")["result"]["approx"] == "14"
+    assert calculate("sin(30)")["result"]["approx"] == "0.5"
+    assert calculate("sin(pi/2)", angle_mode="RAD")["result"]["approx"] == "1"
+
+
+def test_equation_solver_uses_safe_expression_parser():
+    assert solve_equation("x^2 - 5*x + 6 = 0") == ["2", "3"]
+    with pytest.raises(ValueError):
+        solve_equation("__import__('os').system('id')=0")
+
+
+def test_matrix_operations_and_validation():
+    assert matrix_operation("determinant", [[1, 2], [3, 4]]) == "-2"
+    assert matrix_operation("multiply", [[1, 2]], [[3], [4]]) == [["11"]]
+    with pytest.raises(ValueError):
+        matrix_operation("add", [[1, 2]], [[1], [2]])
+    with pytest.raises(ValueError):
+        matrix_operation("transpose", [["__import__('os')"]])
+
+
+def test_statistics_rejects_non_finite_and_boolean_values():
+    result = summarize([2, 4, 4, 6])
+    assert result["mean"] == 4
+    assert result["population_variance"] == 2
+    with pytest.raises(ValueError):
+        summarize([True, 2])
+    with pytest.raises(ValueError):
+        summarize([math.inf])
+
+
+def test_conversions_and_absolute_zero():
+    assert convert_units(100, "cm", "m") == 1
+    assert convert_units(0, "C", "K") == pytest.approx(273.15)
+    with pytest.raises(ValueError):
+        convert_units(-274, "C", "K")
+
+
+def test_vectors_and_bases():
+    assert vector_operation("dot", [1, 2, 3], [4, 5, 6]) == 32
+    assert vector_operation("cross", [1, 0, 0], [0, 1, 0]) == [0, 0, 1]
+    assert convert_base("FF", 16, 2) == "11111111"
+    with pytest.raises(ValueError):
+        vector_operation("magnitude", [True])
+
+
+def test_flask_routes_and_template_resolve():
+    client = app.test_client()
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/").status_code == 200
+    response = client.post("/api/calculate", json={"expression": "2+2"})
+    assert response.status_code == 200
+    assert response.get_json()["result"]["approx"] == "4"
+    equation = client.post("/api/equation", json={"equation": "x-3=0"})
+    assert equation.get_json()["solutions"] == ["3"]
