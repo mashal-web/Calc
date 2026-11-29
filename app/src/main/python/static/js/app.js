@@ -67,7 +67,7 @@ $("table-btn").onclick = async () => {
       step: $("table-step").value,
       angle_mode: $("angle-mode").value
     });
-    $("table-output").textContent = "x       f(x)\\n" + j.rows.map(row => String(row.x) + "       " + Number(row.y.toPrecision(10))).join("\\n");
+    $("table-output").textContent = "x       f(x)\n" + j.rows.map(row => String(row.x) + "       " + Number(row.y.toPrecision(10))).join("\n");
   } catch (e) { $("table-output").textContent = e.message; }
 };
 $("complex-btn").onclick = async () => {
