@@ -4,6 +4,8 @@ CALVORA is an independent scientific-calculator project by **Emir Durrani**. The
 
 ## Android application
 
+Current development release: **1.2.0** (version code 3).
+
 - Kotlin, Jetpack Compose and Material 3; min SDK 24, target SDK 35.
 - Fixed nine-row, 50-position keypad layout (two intentionally blank positions); responsive sizing with no vertical scrolling on the main calculator screen.
 - Monochrome graphite/silver identity with dark and light themes.
