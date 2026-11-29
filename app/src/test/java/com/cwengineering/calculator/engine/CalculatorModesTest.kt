@@ -38,11 +38,18 @@ class CalculatorModesTest {
             MatrixTools.multiply(matrix, matrix))
     }
 
+    @Test fun matrixOperationsHandleSmallScaleValues() {
+        val matrix = listOf(listOf(1e-20, 0.0), listOf(0.0, 1e-20))
+        assertEquals(1e-40, MatrixTools.determinant(matrix), 1e-55)
+        assertEquals(1e20, MatrixTools.inverse(matrix)[0][0], 1e8)
+    }
+
     @Test fun performsVectorOperations() {
         assertEquals(5.0, VectorTools.magnitude(listOf(3.0, 4.0)), 1e-12)
         assertEquals(32.0, VectorTools.dot(listOf(1.0, 2.0, 3.0), listOf(4.0, 5.0, 6.0)), 1e-12)
         assertEquals(listOf(0.0, 0.0, 1.0), VectorTools.cross(listOf(1.0, 0.0, 0.0), listOf(0.0, 1.0, 0.0)))
         assertEquals(90.0, VectorTools.angleDegrees(listOf(1.0, 0.0), listOf(0.0, 1.0)), 1e-12)
+        assertEquals(45.0, VectorTools.angleDegrees(listOf(1e308, 0.0), listOf(1e308, 1e308)), 1e-10)
     }
 
     @Test fun handlesComplexArithmeticAndSquareRoots() {
