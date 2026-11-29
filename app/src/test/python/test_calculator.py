@@ -115,3 +115,26 @@ def test_vector_large_values_remain_stable_or_fail_cleanly():
         vector_operation("add", [1e308], [1e308])
     with pytest.raises(ValueError):
         vector_operation("unit", [1.7e308, 1.7e308])
+
+
+@pytest.mark.parametrize("path", [
+    "/api/calculate",
+    "/api/calculus/differentiate",
+    "/api/calculus/integrate",
+    "/api/equation",
+    "/api/matrix",
+    "/api/convert",
+    "/api/statistics",
+    "/api/vector",
+    "/api/base",
+])
+def test_api_rejects_non_object_json_without_server_error(path):
+    response = app.test_client().post(path, json=[1, 2, 3])
+    assert response.status_code == 400
+    assert response.get_json()["ok"] is False
+
+
+def test_api_rejects_missing_or_invalid_calculation_payload():
+    client = app.test_client()
+    assert client.post("/api/calculate", json={}).status_code == 400
+    assert client.post("/api/calculate", data="not json", content_type="application/json").status_code == 400
