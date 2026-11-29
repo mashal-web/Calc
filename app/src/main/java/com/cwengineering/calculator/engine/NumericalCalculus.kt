@@ -11,7 +11,15 @@ object NumericalCalculus {
         require(at.isFinite()) { "Evaluation point must be finite" }
         val h = max(1e-5, max(1.0, abs(at)) * 1e-4)
         fun f(x: Double) = CalculatorEngine.evaluate(expression, degrees, variables + ("x" to x))
-        val value = (f(at - 2*h) - 8*f(at - h) + 8*f(at + h) - f(at + 2*h)) / (12*h)
+        val fMinusTwo = f(at - 2 * h)
+        val fMinusOne = f(at - h)
+        val fPlusOne = f(at + h)
+        val fPlusTwo = f(at + 2 * h)
+
+        // Pair nearby samples before applying stencil weights. The expanded
+        // expression can overflow at 8*f(x) even when the derivative is finite.
+        val numerator = (fMinusTwo - fPlusTwo) + 8.0 * (fPlusOne - fMinusOne)
+        val value = numerator / (12.0 * h)
         if (!value.isFinite()) throw ArithmeticException("Derivative is outside the supported numeric range")
         return value
     }

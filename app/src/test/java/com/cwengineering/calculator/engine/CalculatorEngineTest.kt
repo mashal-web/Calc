@@ -41,8 +41,10 @@ class CalculatorEngineTest {
         close(0.5493061443340548, "atanh(0.5)", true)
         close(0.5493061443340548, "atanh(0.5)", false)
     }
-    @Test fun inverseHyperbolicSineHandlesLargeNegativeInputs() {
+    @Test fun inverseHyperbolicSineHandlesLargeInputsWithoutIntermediateOverflow() {
         close(-709.889355822726, "asinh(-1e308)")
+        close(461.2101657793691, "asinh(1e200)")
+        close(-461.2101657793691, "asinh(-1e200)")
     }
     @Test fun evaluatesStoredAlphaVariables() {
         assertEquals(15.0, CalculatorEngine.evaluate("a+b", variables = mapOf("a" to 6.0, "b" to 9.0)), 1e-9)
@@ -97,4 +99,38 @@ class CalculatorEngineTest {
     @Test fun rejectsUnknownFunction() {
         assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("foo(2)") }
     }
+    @Test fun evaluatesFactorialBoundaries() {
+        close(1.0, "0!")
+        close(1.0, "1!")
+        assertEquals(7.257415615307994e306, CalculatorEngine.evaluate("170!"), 1e294)
+    }
+
+    @Test fun rejectsFactorialsOutsideSupportedIntegerRange() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("171!") }
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("3.5!") }
+    }
+
+    @Test fun evaluatesInverseTrigonometricBoundaryValuesInBothAngleModes() {
+        close(90.0, "asin(1)")
+        close(-90.0, "asin(-1)")
+        close(90.0, "acos(0)")
+        close(Math.PI / 2.0, "asin(1)", degrees = false)
+    }
+
+    @Test fun evaluatesCustomLogarithmAndRejectsInvalidArguments() {
+        close(4.0, "log(3,81)")
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("log(-2,8)") }
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("log(2,0)") }
+    }
+
+    @Test fun rejectsNonRealFractionalPowersAndOverflowingResults() {
+        assertThrows(ArithmeticException::class.java) { CalculatorEngine.evaluate("(-2)^0.5") }
+        assertThrows(ArithmeticException::class.java) { CalculatorEngine.evaluate("10^1000") }
+    }
+
+    @Test fun percentageOperatorWorksWithMultiplicationAndDivision() {
+        close(20.0, "200*10%")
+        close(200.0, "20/10%")
+    }
+
 }
