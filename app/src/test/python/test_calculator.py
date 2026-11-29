@@ -138,3 +138,9 @@ def test_api_rejects_missing_or_invalid_calculation_payload():
     client = app.test_client()
     assert client.post("/api/calculate", json={}).status_code == 400
     assert client.post("/api/calculate", data="not json", content_type="application/json").status_code == 400
+
+
+def test_symbolic_integration_respects_radian_mode():
+    result = integrate("sin(x)", lower=0, upper="pi", angle_mode="RAD")
+    assert result["exact"] == "2"
+    assert float(result["approx"]) == pytest.approx(2)
