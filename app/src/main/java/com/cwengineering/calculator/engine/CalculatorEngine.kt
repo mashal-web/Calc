@@ -176,7 +176,11 @@ private class Parser(
             "tanh" -> tanh(first)
             "asinh" -> {
                 val magnitude = abs(first)
-                val value = if (magnitude > Double.MAX_VALUE / 2.0) {
+                // The direct identity squares the input; that overflows for values
+                // above roughly sqrt(Double.MAX_VALUE), even though asinh(x) is finite.
+                // For this range, asinh(x) is indistinguishable from ln(2|x|) at
+                // Double precision.
+                val value = if (magnitude > 1.0e154) {
                     ln(magnitude) + ln(2.0)
                 } else {
                     ln1p(magnitude + magnitude * magnitude / (1.0 + hypot(magnitude, 1.0)))
