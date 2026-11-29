@@ -22,7 +22,7 @@ FUNCTIONS = {
     "conj": sp.conjugate, "arg": sp.arg,
 }
 CONSTANTS = {"pi": sp.pi, "e": sp.E, "I": sp.I, "oo": sp.oo}
-_ALLOWED_CHARS = re.compile(r"^[0-9A-Za-z_+\-*/().,%\s^!]+$")
+_ALLOWED_CHARS = re.compile(r"^[0-9A-Za-z_+\-*/().,%\s^!π×÷−√]+$")
 
 def parse_expression(source, *, angle_mode="DEG"):
     source = bounded_text(source, "Expression", 300).strip()
