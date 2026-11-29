@@ -371,7 +371,12 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 insert(variable)
                 message = if (variableMemory.containsKey(variable)) "Variable $variable recalled" else "Variable $variable has no stored value"
             }
-            "DMS" -> { exactResult = ""; result = decimalToDms(answer); message = "Answer shown in degree-minute-second format" }
+            "DMS" -> {
+                exactResult = ""
+                runCatching { decimalToDms(answer) }
+                    .onSuccess { result = it; message = "Answer shown in degree-minute-second format" }
+                    .onFailure { result = "Error"; message = it.message ?: "DMS conversion is unavailable" }
+            }
             "NEGATE" -> insertTemplate("(-")
             "FRACTION" -> {
                 insert("()/()")
