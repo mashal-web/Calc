@@ -170,9 +170,24 @@ private class Parser(
             "sinh" -> sinh(first)
             "cosh" -> cosh(first)
             "tanh" -> tanh(first)
-            "asinh" -> ln(first + sqrt(first * first + 1.0)) / angle
-            "acosh" -> { requireDomain(first >= 1.0, "acosh input must be at least 1"); ln(first + sqrt(first * first - 1.0)) / angle }
-            "atanh" -> { requireDomain(first > -1.0 && first < 1.0, "atanh input must be between -1 and 1"); (0.5 * ln((1.0 + first) / (1.0 - first))) / angle }
+            "asinh" -> {
+                val magnitude = abs(first)
+                val value = if (magnitude > Double.MAX_VALUE / 2.0) {
+                    ln(magnitude) + ln(2.0)
+                } else {
+                    ln(magnitude + hypot(magnitude, 1.0))
+                }
+                Math.copySign(value, first)
+            }
+            "acosh" -> {
+                requireDomain(first >= 1.0, "acosh input must be at least 1")
+                if (first > Double.MAX_VALUE / 2.0) ln(first) + ln(2.0)
+                else ln(first + sqrt(first - 1.0) * sqrt(first + 1.0))
+            }
+            "atanh" -> {
+                requireDomain(first > -1.0 && first < 1.0, "atanh input must be between -1 and 1")
+                0.5 * (ln1p(first) - ln1p(-first))
+            }
             "sqrt" -> { requireDomain(first >= 0.0, "Square root requires a non-negative value"); sqrt(first) }
             "cbrt" -> cbrt(first)
             "abs" -> abs(first)
