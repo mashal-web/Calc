@@ -28,4 +28,20 @@ class NumericalCalculusTest {
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { NumericalCalculus.derivative("x", Double.NaN) }
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { NumericalCalculus.integrate("x", 0.0, 1.0, intervals = 1) }
     }
+    @Test fun derivativeAvoidsOverflowInWeightedIntermediateValues() {
+        assertEquals(1.0, NumericalCalculus.derivative("x", 3.0e307), 1e-8)
+        assertEquals(2.0, NumericalCalculus.derivative("2*x", 3.0e307), 1e-8)
+    }
+
+    @Test fun derivativeUsesTheSuppliedVariableMapForOtherSymbols() {
+        assertEquals(12.0, NumericalCalculus.derivative("a*x^2", 3.0, variables = mapOf("a" to 2.0)), 1e-7)
+    }
+
+    @Test fun integrationErrorEstimateTracksSimpsonConvergence() {
+        val result = NumericalCalculus.integrate("x^4", 0.0, 1.0, intervals = 20)
+        assertEquals(0.2, result.value, 1e-5)
+        assertTrue(result.estimatedAbsoluteError > 0.0)
+        assertTrue(result.estimatedAbsoluteError < 1e-4)
+    }
+
 }
