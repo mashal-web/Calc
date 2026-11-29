@@ -265,14 +265,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         "FIX" -> if (value == 0.0) "0" else String.format(Locale.US, "%.6f", value).trimEnd('0').trimEnd('.')
         else -> CalculatorEngine.format(value)
     }
-    fun decimalToDms(value: Double): String {
-        val sign = if (value < 0.0) "−" else ""
-        val totalSeconds = kotlin.math.abs(value) * 3600.0
-        val degreesPart = kotlin.math.floor(totalSeconds / 3600.0).toInt()
-        val minutesPart = kotlin.math.floor((totalSeconds - degreesPart * 3600.0) / 60.0).toInt()
-        val secondsPart = totalSeconds - degreesPart * 3600.0 - minutesPart * 60.0
-        return sign + degreesPart + "° " + minutesPart + "' " + String.format(Locale.US, "%.2f", secondsPart) + '"'
-    }
+    fun decimalToDms(value: Double): String = AngleFormatting.degreesMinutesSeconds(value)
     fun deleteBefore() {
         val edit = deleteExpressionBefore(expression, cursor)
         if (edit != null) {
