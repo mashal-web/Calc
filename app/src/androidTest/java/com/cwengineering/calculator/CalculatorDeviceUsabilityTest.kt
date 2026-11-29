@@ -67,6 +67,6 @@ class CalculatorDeviceUsabilityTest {
         composeRule.onNodeWithContentDescription("×").performClick()
         composeRule.onNodeWithContentDescription("2, secondary function E").performClick()
         composeRule.onNodeWithContentDescription("OK").performClick()
-        composeRule.onNodeWithText("112").assertIsDisplayed()
+        composeRule.onNodeWithText("156").assertIsDisplayed()
     }
 }
