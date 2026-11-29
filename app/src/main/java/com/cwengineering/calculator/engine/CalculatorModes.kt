@@ -181,19 +181,25 @@ object VectorTools {
     fun dot(left: List<Double>, right: List<Double>): Double {
         val a = checked(left); val b = checked(right)
         require(a.size == b.size) { "Vectors must have equal dimensions" }
-        return a.indices.sumOf { a[it] * b[it] }
+        val result = a.indices.sumOf { a[it] * b[it] }
+        require(result.isFinite()) { "Vector result exceeds the supported numeric range" }
+        return result
     }
     fun cross(left: List<Double>, right: List<Double>): List<Double> {
         val a = checked(left); val b = checked(right)
         require(a.size == 3 && b.size == 3) { "Cross product requires 3D vectors" }
-        return listOf(a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+        val result = listOf(a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+        require(result.all { it.isFinite() }) { "Vector result exceeds the supported numeric range" }
+        return result
     }
     fun angleDegrees(left: List<Double>, right: List<Double>): Double {
         val a = checked(left); val b = checked(right)
         require(a.size == b.size) { "Vectors must have equal dimensions" }
-        val denominator = magnitude(a) * magnitude(b)
-        require(denominator > 0.0) { "Angle is undefined for a zero vector" }
-        return Math.toDegrees(acos((dot(a, b) / denominator).coerceIn(-1.0, 1.0)))
+        val magnitudeA = magnitude(a)
+        val magnitudeB = magnitude(b)
+        require(magnitudeA > 0.0 && magnitudeB > 0.0) { "Angle is undefined for a zero vector" }
+        val cosine = dot(a.map { it / magnitudeA }, b.map { it / magnitudeB })
+        return Math.toDegrees(acos(cosine.coerceIn(-1.0, 1.0)))
     }
 }
 
