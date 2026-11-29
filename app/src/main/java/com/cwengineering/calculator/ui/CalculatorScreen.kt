@@ -39,6 +39,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cwengineering.calculator.engine.CalculatorEngine
@@ -465,7 +469,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             ) {
                 keyRows.forEachIndexed { rowIndex, row ->
                     Row(
-                        Modifier.fillMaxWidth().weight(if (rowIndex < 3) 0.78f else 1f),
+                        Modifier.fillMaxWidth().weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(if (narrow) 3.dp else 5.dp)
                     ) {
                         row.forEach { key ->
@@ -492,7 +496,14 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                                     .clickable(enabled = key.action != "EMPTY") {
                                         val selected = if (shifted && key.secondaryAction != null) key.secondaryAction else key.action
                                         handle(selected)
-                                    },
+                                    }
+                                    .then(if (key.action == "EMPTY") Modifier else Modifier.semantics {
+                                        contentDescription = buildString {
+                                            append(key.label)
+                                            key.secondary?.let { append(", secondary function $it") }
+                                        }
+                                        role = Role.Button
+                                    }),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (key.label.isNotEmpty()) {
