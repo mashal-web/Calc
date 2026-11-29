@@ -34,8 +34,8 @@ class CalculatorEngineTest {
     @Test fun evaluatesLogarithmWithCustomBase() = close(3.0, "log(2,8)")
     @Test fun evaluatesHyperbolicFunctions() = close(kotlin.math.sinh(1.0), "sinh(1)", false)
     @Test fun inverseHyperbolicFunctionsIgnoreAngleMode() {
-        close(-7.600902459542082, "asinh(-1000)", true)
-        close(-7.600902459542082, "asinh(-1000)", false)
+        close(-7.600902709541988, "asinh(-1000)", true)
+        close(-7.600902709541988, "asinh(-1000)", false)
         close(1.3169578969248166, "acosh(2)", true)
         close(1.3169578969248166, "acosh(2)", false)
         close(0.5493061443340548, "atanh(0.5)", true)
