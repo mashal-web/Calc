@@ -168,7 +168,6 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var overwriteMode by rememberSaveable { mutableStateOf(false) }
     var resultFormat by rememberSaveable { mutableStateOf("NORM") }
     var shifted by remember { mutableStateOf(false) }
-    var alpha by remember { mutableStateOf(false) }
     var variableX by rememberSaveable { mutableStateOf(preferences.getString("variable_x", "0")?.toDoubleOrNull() ?: 0.0) }
     var message by remember { mutableStateOf("Ready") }
     var showHistory by remember { mutableStateOf(false) }
@@ -313,7 +312,6 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     fun handle(action: String) {
         when (action) {
             "SHIFT" -> { shifted = !shifted; message = if (shifted) "Secondary functions enabled" else "Primary functions" }
-            "ALPHA" -> { alpha = !alpha; message = if (alpha) "Variable mode" else "Normal mode" }
             "HOME", "VAR", "FUN", "CATALOG", "TOOLS" -> {
                 activeMenu = action
                 showMenu = true
@@ -410,7 +408,6 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             else -> if (action.length == 1 && action[0].isDigit()) insert(action)
         }
         if (action != "SHIFT") shifted = false
-        alpha = false
     }
 
 
