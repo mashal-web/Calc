@@ -1,6 +1,4 @@
 import math
-from statistics import median
-
 def summarize(values):
     if not isinstance(values, list) or not 1 <= len(values) <= 10000:
         raise ValueError("Provide 1–10,000 data values.")
@@ -36,11 +34,13 @@ def summarize(values):
         frequencies[value] = frequencies.get(value, 0) + 1
     highest_frequency = max(frequencies.values())
     modes = sorted(value for value, count in frequencies.items() if count == highest_frequency) if highest_frequency > 1 else []
+    middle = len(sorted_data) // 2
+    median_value = sorted_data[middle] if len(sorted_data) % 2 else sorted_data[middle - 1] / 2.0 + sorted_data[middle] / 2.0
 
     result = {
         "count": len(data),
         "mean": average,
-        "median": median(sorted_data),
+        "median": median_value,
         "mode": modes,
         "min": sorted_data[0],
         "max": sorted_data[-1],
