@@ -590,7 +590,10 @@ private fun NaturalExpressionDisplay(
 ) {
     val horizontalState = rememberScrollState()
     LaunchedEffect(expression, cursor) {
-        horizontalState.animateScrollTo(horizontalState.maxValue)
+        val safeCursor = cursor.coerceIn(0, expression.length)
+        val progress = if (expression.isEmpty()) 0f else safeCursor.toFloat() / expression.length
+        val target = (horizontalState.maxValue * progress).toInt()
+        horizontalState.animateScrollTo(target)
     }
     NaturalExpressionContent(
         source = expression.ifEmpty { "0" },
