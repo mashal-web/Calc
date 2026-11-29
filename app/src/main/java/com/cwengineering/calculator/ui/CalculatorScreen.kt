@@ -1,5 +1,6 @@
 package com.cwengineering.calculator.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
@@ -65,6 +68,10 @@ import android.content.Context
 import android.app.Activity
 import org.json.JSONArray
 import org.json.JSONObject
+import android.graphics.Bitmap
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
 
 private enum class KeyStyle { Number, Function, Operator, Utility, Accent, Danger }
 private data class CalcKey(
@@ -307,10 +314,11 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         when (action) {
             "SHIFT" -> { shifted = !shifted; message = if (shifted) "Secondary functions enabled" else "Primary functions" }
             "ALPHA" -> { alpha = !alpha; message = if (alpha) "Variable mode" else "Normal mode" }
-            "HOME", "VAR", "FUN", "CATALOG", "TOOLS", "QR" -> {
+            "HOME", "VAR", "FUN", "CATALOG", "TOOLS" -> {
                 activeMenu = action
                 showMenu = true
             }
+            "QR" -> { qrText = expression.ifBlank { result }; showQr = true }
             "SETTINGS" -> showSettings = true
             "ON", "ALL_CLEAR" -> clear()
             "CLEAR" -> {
