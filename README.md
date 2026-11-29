@@ -52,7 +52,7 @@ GitHub Actions runs the Android unit tests and debug APK build, and separately r
 - The Android equation solver uses Newton iteration and returns one root near the supplied initial guess; it does not guarantee all roots.
 - Android complex arithmetic is provided in a separate component-based mode; complex expressions are not yet accepted by the main expression parser.
 - Exact rational display currently covers arithmetic-only expressions. Transcendental functions and general surds use numerical results.
-- QR export is not implemented. The OFF key exits the calculator app; it does not power off the device.
+- The OFF key exits the calculator app; it does not power off the device.
 
 ## Attribution
 
