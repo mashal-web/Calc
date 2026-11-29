@@ -2,6 +2,7 @@ import math
 import pytest
 
 from calculator.engine import calculate
+from calculator.calculus import differentiate, integrate
 from calculator.equations import solve_equation
 from calculator.matrices import matrix_operation
 from calculator.conversions import convert_units
@@ -68,3 +69,20 @@ def test_flask_routes_and_template_resolve():
     assert response.get_json()["result"]["approx"] == "4"
     equation = client.post("/api/equation", json={"equation": "x-3=0"})
     assert equation.get_json()["solutions"] == ["3"]
+
+def test_symbolic_and_evaluated_calculus():
+    derivative = differentiate("x^3", at=2)
+    assert derivative["exact"] == "3*x**2"
+    assert float(derivative["approx"]) == pytest.approx(12)
+    integral = integrate("x^2", lower=0, upper=3)
+    assert integral["exact"] == "9"
+    assert float(integral["approx"]) == pytest.approx(9)
+    antiderivative = integrate("sin(x)")
+    assert antiderivative["exact"] == "-cos(x)"
+
+
+def test_calculus_rejects_invalid_limits_and_variables():
+    with pytest.raises(ValueError):
+        integrate("x", lower=0)
+    with pytest.raises(ValueError):
+        differentiate("x+y", variable="x")
