@@ -27,9 +27,9 @@ def convert_units(value, from_unit, to_unit):
         raise ValueError("Value must be a finite number.")
     if from_unit in ("C", "F", "K") and to_unit in ("C", "F", "K"):
         celsius = value if from_unit == "C" else (value - 32) * 5 / 9 if from_unit == "F" else value - 273.15
-        result = celsius if to_unit == "C" else celsius * 9 / 5 + 32 if to_unit == "F" else celsius + 273.15
-        if to_unit == "K" and result < 0:
+        if celsius < -273.15:
             raise ValueError("Temperature cannot be below absolute zero.")
+        result = celsius if to_unit == "C" else celsius * 9 / 5 + 32 if to_unit == "F" else celsius + 273.15
         return result
     for units in UNITS.values():
         if from_unit in units and to_unit in units:
