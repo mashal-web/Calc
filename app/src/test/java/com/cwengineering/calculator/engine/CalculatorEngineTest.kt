@@ -41,7 +41,7 @@ class CalculatorEngineTest {
         close(0.5493061443340548, "atanh(0.5)", false)
     }
     @Test fun inverseHyperbolicSineHandlesLargeNegativeInputs() {
-        close(-710.475860073944, "asinh(-1e308)")
+        close(-709.889355822726, "asinh(-1e308)")
     }
     @Test fun evaluatesStoredAlphaVariables() {
         assertEquals(15.0, CalculatorEngine.evaluate("a+b", variables = mapOf("a" to 6.0, "b" to 9.0)), 1e-9)
