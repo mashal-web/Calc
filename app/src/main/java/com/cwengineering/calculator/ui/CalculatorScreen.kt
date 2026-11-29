@@ -630,23 +630,27 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             Text("Matrices: up to 6 × 6. For Ax=b, enter b as a single-column matrix.", color = muted)
                             OutlinedTextField(value = matrixA, onValueChange = { matrixA = it }, label = { Text("Matrix A (rows separated by ;)") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(value = matrixB, onValueChange = { matrixB = it }, label = { Text("Matrix B / vector b") }, modifier = Modifier.fillMaxWidth())
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                listOf("det(A)", "inv(A)", "A+B", "A−B", "A×B", "Aᵀ", "Solve Ax=b").forEach { operation ->
-                                    TextButton(onClick = {
-                                        runCatching {
-                                            val a = parseMatrixInput(matrixA)
-                                            val value = when (operation) {
-                                                "det(A)" -> CalculatorEngine.format(MatrixTools.determinant(a))
-                                                "inv(A)" -> MatrixTools.inverse(a).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
-                                                "A+B" -> MatrixTools.add(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
-                                                "A−B" -> MatrixTools.subtract(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
-                                                "A×B" -> MatrixTools.multiply(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
-                                                "Solve Ax=b" -> MatrixTools.solve(a, parseMatrixInput(matrixB)).joinToString(", ") { CalculatorEngine.format(it) }
-                                                else -> MatrixTools.transpose(a).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
-                                            }
-                                            modeOutput = value
-                                        }.onFailure { modeOutput = it.message ?: "Matrix operation failed" }
-                                    }) { Text(operation, color = aqua) }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                listOf("det(A)", "inv(A)", "A+B", "A−B", "A×B", "Aᵀ", "Solve Ax=b").chunked(3).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        row.forEach { operation ->
+                                            TextButton(onClick = {
+                                                runCatching {
+                                                    val a = parseMatrixInput(matrixA)
+                                                    val value = when (operation) {
+                                                        "det(A)" -> CalculatorEngine.format(MatrixTools.determinant(a))
+                                                        "inv(A)" -> MatrixTools.inverse(a).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                        "A+B" -> MatrixTools.add(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                        "A−B" -> MatrixTools.subtract(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                        "A×B" -> MatrixTools.multiply(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                        "Solve Ax=b" -> MatrixTools.solve(a, parseMatrixInput(matrixB)).joinToString(", ") { CalculatorEngine.format(it) }
+                                                        else -> MatrixTools.transpose(a).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                    }
+                                                    modeOutput = value
+                                                }.onFailure { modeOutput = it.message ?: "Matrix operation failed" }
+                                            }) { Text(operation, color = aqua) }
+                                        }
+                                    }
                                 }
                             }
                             Text(modeOutput, color = white)
