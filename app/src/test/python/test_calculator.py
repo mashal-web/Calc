@@ -15,6 +15,8 @@ def test_calculator_arithmetic_and_angles():
     assert calculate("2+3*4")["result"]["approx"] == "14"
     assert calculate("sin(30)")["result"]["approx"] == "0.5"
     assert calculate("sin(pi/2)", angle_mode="RAD")["result"]["approx"] == "1"
+    assert calculate("2×π")["result"]["exact"] == "2*pi"
+    assert calculate("√(9)")["result"]["approx"] == "3"
 
 
 def test_equation_solver_uses_safe_expression_parser():
