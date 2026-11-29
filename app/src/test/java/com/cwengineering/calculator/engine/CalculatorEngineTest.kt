@@ -130,7 +130,7 @@ class CalculatorEngineTest {
 
     @Test fun percentageOperatorWorksWithMultiplicationAndDivision() {
         close(20.0, "200*10%")
-        close(2.0, "20/10%")
+        close(200.0, "20/10%")
     }
 
 }
