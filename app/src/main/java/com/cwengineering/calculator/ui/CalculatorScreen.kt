@@ -378,11 +378,14 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (history.isEmpty()) Text("No calculations yet", color = muted)
                     history.forEach { item ->
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(deep).clickable {
+                        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp)).background(deep).clickable {
                             expression = item.first
                             cursor = expression.length
                             result = item.second
                             showHistory = false
+                        }.semantics {
+                            contentDescription = "Restore calculation " + item.first + ", result " + item.second
+                            role = Role.Button
                         }.padding(10.dp)) {
                             Text(item.first, color = muted)
                             Text(item.second, color = aqua, fontWeight = FontWeight.Bold)
