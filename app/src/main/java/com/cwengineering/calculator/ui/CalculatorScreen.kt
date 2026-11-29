@@ -395,7 +395,10 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             containerColor = glass,
             title = { Text(activeMenu, color = white, fontWeight = FontWeight.Bold) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                     when (activeMenu) {
                         "VAR" -> {
                             Text("Store current Ans or recall a variable", color = muted)
@@ -758,6 +761,27 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     }
 }
 
+
+
+private fun parseMatrixInput(source: String): List<List<Double>> {
+    val rows = source.split(";").map { row ->
+        row.split(",").map { token ->
+            token.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
+                ?: throw IllegalArgumentException("Matrix entries must be finite numbers")
+        }
+    }
+    require(rows.isNotEmpty() && rows.size <= 6 && rows.all { it.isNotEmpty() && it.size <= 6 }) {
+        "Matrix must be between 1×1 and 6×6"
+    }
+    require(rows.map { it.size }.distinct().size == 1) { "Matrix rows must have equal lengths" }
+    return rows
+}
+
+private fun parseVectorInput(source: String): List<Double> =
+    source.split(",").map { token ->
+        token.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
+            ?: throw IllegalArgumentException("Vector components must be finite numbers")
+    }
 
 private fun naturalize(source: String): String = source
     .replace("sqrt(", "√(")
