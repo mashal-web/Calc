@@ -1,0 +1,61 @@
+package com.cwengineering.calculator.engine
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CalculatorModesTest {
+    @Test fun calculatesStatisticsIncludingMedianAndModes() {
+        val result = StatisticsTools.summarize(listOf(1.0, 2.0, 2.0, 3.0))
+        assertEquals(2.0, result.mean, 1e-12)
+        assertEquals(2.0, result.median, 1e-12)
+        assertEquals(listOf(2.0), result.modes)
+        assertEquals(0.5, result.populationVariance, 1e-12)
+    }
+
+    @Test fun generatesBoundedValueTable() {
+        val rows = TableTools.generate("x^2", -1.0, 1.0, 1.0)
+        assertEquals(3, rows.size)
+        assertEquals(1.0, rows[0].y, 1e-12)
+        assertEquals(0.0, rows[1].y, 1e-12)
+    }
+
+    @Test fun findsPolynomialRootNearInitialGuess() {
+        val root = EquationSolver.solve("x^2 - 4", 3.0)
+        assertEquals(2.0, root.value, 1e-8)
+        assertTrue(root.residual < 1e-8)
+    }
+
+    @Test fun performsMatrixOperations() {
+        val matrix = listOf(listOf(1.0, 2.0), listOf(3.0, 4.0))
+        assertEquals(-2.0, MatrixTools.determinant(matrix), 1e-12)
+        assertEquals(listOf(listOf(4.0, -2.0), listOf(-3.0, 1.5)), MatrixTools.inverse(matrix))
+        assertEquals(listOf(listOf(7.0, 10.0), listOf(15.0, 22.0)),
+            MatrixTools.multiply(matrix, matrix))
+    }
+
+    @Test fun performsVectorOperations() {
+        assertEquals(5.0, VectorTools.magnitude(listOf(3.0, 4.0)), 1e-12)
+        assertEquals(32.0, VectorTools.dot(listOf(1.0, 2.0, 3.0), listOf(4.0, 5.0, 6.0)), 1e-12)
+        assertEquals(listOf(0.0, 0.0, 1.0), VectorTools.cross(listOf(1.0, 0.0, 0.0), listOf(0.0, 1.0, 0.0)))
+        assertEquals(90.0, VectorTools.angleDegrees(listOf(1.0, 0.0), listOf(0.0, 1.0)), 1e-12)
+    }
+
+    @Test fun handlesComplexArithmeticAndSquareRoots() {
+        val a = ComplexNumber(1.0, 2.0)
+        val b = ComplexNumber(3.0, -1.0)
+        assertEquals(ComplexNumber(5.0, 5.0), a * b)
+        assertEquals(ComplexNumber(1.0, -2.0), a.conjugate())
+        val root = ComplexNumber(-4.0, 0.0).squareRoot()
+        assertEquals(0.0, root.real, 1e-12)
+        assertEquals(2.0, root.imaginary, 1e-12)
+        assertEquals("1 + 2i", a.format())
+    }
+
+    @Test fun rejectsInvalidModeInputs() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { StatisticsTools.summarize(emptyList()) }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { TableTools.generate("x", 0.0, 10.0, 0.0) }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { MatrixTools.inverse(listOf(listOf(1.0, 2.0), listOf(2.0, 4.0))) }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { VectorTools.cross(listOf(1.0, 2.0), listOf(2.0, 3.0)) }
+    }
+}
