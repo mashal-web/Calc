@@ -392,82 +392,120 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxHeight < 740.dp
-        val veryCompact = maxHeight < 650.dp
+        val compact = maxHeight < 690.dp
         val narrow = maxWidth < 360.dp
-        val horizontalInset = if (narrow) 4.dp else if (compact) 6.dp else 10.dp
+        val horizontalInset = if (narrow) 7.dp else if (compact) 10.dp else 14.dp
+        val rowGap = if (compact) 3.dp else 5.dp
         Column(
-        Modifier.fillMaxSize().background(if (darkTheme) Brush.verticalGradient(listOf(Color(0xFF111A34), deep, Color(0xFF10172C))) else Brush.verticalGradient(listOf(Color(0xFFF7F8FB), deep, Color(0xFFE8ECF3))))
-            .verticalScroll(rememberScrollState()).padding(horizontal = horizontalInset, vertical = if (compact) 4.dp else 8.dp),
-        verticalArrangement = Arrangement.spacedBy(if (veryCompact) 4.dp else if (compact) 6.dp else 9.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) {
-                Text("CALVORA", color = white, fontSize = if (narrow) 17.sp else if (compact) 19.sp else 23.sp, fontWeight = FontWeight.Black, letterSpacing = if (narrow) 2.sp else 3.sp)
-                Text("SCIENTIFIC CALCULATOR", color = muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
-            }
-            Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showHistory = true }.padding(horizontal = if (narrow) 6.dp else 10.dp, vertical = if (compact) 7.dp else 9.dp)) { Text("HISTORY", color = aqua, fontSize = if (narrow) 8.sp else 10.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
-            Box(Modifier.clip(RoundedCornerShape(50)).background(glass).clickable { showSettings = true }.padding(horizontal = if (narrow) 6.dp else 10.dp, vertical = if (compact) 7.dp else 9.dp)) { Text(if (darkTheme) "DARK" else "LIGHT", color = aqua, fontSize = if (narrow) 8.sp else 10.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
-        }
-
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                .background(if (darkTheme) Brush.linearGradient(listOf(Color(0xFF202D4B), Color(0xFF131B31))) else Brush.linearGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE6EBF2))))
-                .border(1.dp, glassEdge, RoundedCornerShape(24.dp)).padding(if (compact) 10.dp else 16.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+            Modifier.fillMaxSize()
+                .background(if (darkTheme) Brush.verticalGradient(listOf(Color(0xFF101827), Color(0xFF090E18))) else Brush.verticalGradient(listOf(Color(0xFFF7F8FC), Color(0xFFE8ECF3))))
+                .padding(horizontal = horizontalInset, vertical = if (compact) 5.dp else 9.dp),
+            verticalArrangement = Arrangement.spacedBy(rowGap)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(message, Modifier.weight(1f), color = muted, fontSize = 11.sp, maxLines = 1)
-                Text(if (degrees) "DEG" else "RAD", Modifier.clip(RoundedCornerShape(8.dp)).background(aqua.copy(alpha = .14f)).clickable { degrees = !degrees }.padding(horizontal = 10.dp, vertical = 5.dp), color = aqua, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                if (shifted) Text("  SHIFT", color = gold, fontSize = 10.sp)
-                if (alpha) Text("  ALPHA", color = pink, fontSize = 10.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth().height(if (compact) 38.dp else 44.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier.width(if (compact) 34.dp else 38.dp)
+                        .height(if (compact) 34.dp else 38.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(aqua),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("C", color = if (darkTheme) Color(0xFF07151C) else Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                }
+                Column(Modifier.weight(1f).padding(start = 9.dp), verticalArrangement = Arrangement.Center) {
+                    Text("CALVORA", color = white, fontSize = if (narrow) 17.sp else 19.sp, fontWeight = FontWeight.Black, letterSpacing = 2.2.sp, maxLines = 1)
+                    Text("SCIENTIFIC  ·  BY EMIR DURRANI", color = muted, fontSize = 7.sp, letterSpacing = 1.05.sp, maxLines = 1)
+                }
+                Box(Modifier.clip(RoundedCornerShape(12.dp)).background(glass).clickable { showHistory = true }.padding(horizontal = 10.dp, vertical = 9.dp)) {
+                    Text("HISTORY", color = aqua, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                Spacer(Modifier.width(5.dp))
+                Box(Modifier.clip(RoundedCornerShape(12.dp)).background(glass).clickable { showSettings = true }.padding(horizontal = 10.dp, vertical = 9.dp)) {
+                    Text(if (darkTheme) "DARK" else "LIGHT", color = aqua, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
             }
-            NaturalExpressionDisplay(
-                expression = expression,
-                cursor = cursor,
-                color = white,
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Text("▏", color = aqua, fontSize = 13.sp)
-                Text(result, color = aqua, fontSize = if (compact) 29.sp else 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
-            }
-        }
 
-        keyRows.forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (narrow) 2.dp else if (compact) 3.dp else 5.dp)) {
-                row.forEach { key ->
-                    val bg = when (key.style) {
-                        KeyStyle.Number -> if (darkTheme) Color(0xFF283653) else Color(0xFFE1E6EF)
-                        KeyStyle.Function -> lilac.copy(alpha = if (darkTheme) .18f else .12f)
-                        KeyStyle.Operator -> aqua.copy(alpha = if (darkTheme) .18f else .12f)
-                        KeyStyle.Utility -> glass
-                        KeyStyle.Accent -> aqua
-                        KeyStyle.Danger -> pink.copy(alpha = if (darkTheme) .17f else .12f)
-                    }
-                    val fg = when (key.style) {
-                        KeyStyle.Number -> white
-                        KeyStyle.Function -> lilac
-                        KeyStyle.Operator, KeyStyle.Accent -> aqua
-                        KeyStyle.Utility -> muted
-                        KeyStyle.Danger -> pink
-                    }
-                    Box(
-                        Modifier.weight(1f).height(if (rowIndex < 3) { if (veryCompact) 27.dp else if (compact) 32.dp else 38.dp } else { if (veryCompact) 35.dp else if (compact) 41.dp else 48.dp })
-                            .clip(RoundedCornerShape(if (key.style == KeyStyle.Number) 13.dp else 10.dp))
-                            .background(if (key.action == "EMPTY") Color.Transparent else bg)
-                            .then(if (key.action == "EMPTY") Modifier else Modifier.border(1.dp, (if (darkTheme) Color.White else Color.Black).copy(alpha = if (key.style == KeyStyle.Number) .07f else .035f), RoundedCornerShape(10.dp)))
-                            .clickable(enabled = key.action != "EMPTY") {
-                                val selected = if (shifted && key.secondaryAction != null) key.secondaryAction else key.action
-                                handle(selected)
-                            },
-                        contentAlignment = Alignment.Center
+            Column(
+                Modifier.fillMaxWidth().weight(1.35f)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(if (darkTheme) Brush.linearGradient(listOf(Color(0xFF1D2A40), Color(0xFF121C2C))) else Brush.linearGradient(listOf(Color.White, Color(0xFFE4EAF2))))
+                    .border(1.dp, glassEdge, RoundedCornerShape(22.dp))
+                    .padding(horizontal = if (compact) 12.dp else 16.dp, vertical = if (compact) 9.dp else 13.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(message, Modifier.weight(1f), color = muted, fontSize = 10.sp, maxLines = 1)
+                    Text(if (degrees) "DEG" else "RAD", Modifier.clip(RoundedCornerShape(8.dp)).background(aqua.copy(alpha = .14f)).clickable { degrees = !degrees }.padding(horizontal = 10.dp, vertical = 5.dp), color = aqua, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                    if (shifted) Text("  SHIFT", color = gold, fontSize = 9.sp)
+                    if (alpha) Text("  ALPHA", color = pink, fontSize = 9.sp)
+                }
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    NaturalExpressionDisplay(
+                        expression = expression,
+                        cursor = cursor,
+                        color = white,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.End) {
+                    Text("=", color = muted, fontSize = 17.sp, modifier = Modifier.padding(end = 8.dp, bottom = 4.dp))
+                    Text(result, color = aqua, fontSize = if (compact) 31.sp else 38.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
+                }
+            }
+
+            Column(
+                Modifier.fillMaxWidth().weight(5.7f),
+                verticalArrangement = Arrangement.spacedBy(rowGap)
+            ) {
+                keyRows.forEachIndexed { rowIndex, row ->
+                    Row(
+                        Modifier.fillMaxWidth().weight(if (rowIndex < 3) 0.78f else 1f),
+                        horizontalArrangement = Arrangement.spacedBy(if (narrow) 3.dp else 5.dp)
                     ) {
-                        if (key.label.isNotEmpty()) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(key.label, color = fg, fontSize = if (key.label.length > 5) { if (narrow) 6.sp else if (compact) 7.sp else 8.sp } else if (rowIndex < 3) { if (narrow) 7.sp else if (compact) 8.sp else 10.sp } else { if (narrow) 10.sp else if (compact) 12.sp else 14.sp }, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1)
-                                if (key.secondary != null) {
-                                    Text(key.secondary, color = gold, fontSize = if (narrow) 5.sp else if (compact) 6.sp else 8.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
+                        row.forEach { key ->
+                            val bg = when (key.style) {
+                                KeyStyle.Number -> if (darkTheme) Color(0xFF263449) else Color(0xFFE0E6EF)
+                                KeyStyle.Function -> lilac.copy(alpha = if (darkTheme) .19f else .12f)
+                                KeyStyle.Operator -> aqua.copy(alpha = if (darkTheme) .18f else .13f)
+                                KeyStyle.Utility -> glass
+                                KeyStyle.Accent -> aqua
+                                KeyStyle.Danger -> pink.copy(alpha = if (darkTheme) .17f else .12f)
+                            }
+                            val fg = when (key.style) {
+                                KeyStyle.Number -> white
+                                KeyStyle.Function -> lilac
+                                KeyStyle.Operator, KeyStyle.Accent -> aqua
+                                KeyStyle.Utility -> muted
+                                KeyStyle.Danger -> pink
+                            }
+                            Box(
+                                Modifier.weight(1f).fillMaxHeight()
+                                    .clip(RoundedCornerShape(if (rowIndex < 3) 12.dp else 15.dp))
+                                    .background(if (key.action == "EMPTY") Color.Transparent else bg)
+                                    .then(if (key.action == "EMPTY") Modifier else Modifier.border(1.dp, (if (darkTheme) Color.White else Color.Black).copy(alpha = if (key.style == KeyStyle.Number) .075f else .04f), RoundedCornerShape(if (rowIndex < 3) 12.dp else 15.dp)))
+                                    .clickable(enabled = key.action != "EMPTY") {
+                                        val selected = if (shifted && key.secondaryAction != null) key.secondaryAction else key.action
+                                        handle(selected)
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (key.label.isNotEmpty()) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            key.label,
+                                            color = fg,
+                                            fontSize = if (key.label.length > 5) { if (narrow) 6.sp else 8.sp } else if (rowIndex < 3) { if (narrow) 7.sp else 9.sp } else { if (narrow) 11.sp else 14.sp },
+                                            fontWeight = FontWeight.SemiBold,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1
+                                        )
+                                        if (key.secondary != null) {
+                                            Text(key.secondary, color = gold, fontSize = if (narrow) 6.sp else 8.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -475,13 +513,6 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("X = ${CalculatorEngine.format(variableX)}", color = muted, fontSize = 10.sp)
-            Text("SHIFT reveals each key’s secondary function", color = muted, fontSize = 10.sp)
-        }
-        Spacer(Modifier.height(if (compact) 2.dp else 8.dp))
-        Text("Designed and developed by Emir Durrani", Modifier.fillMaxWidth(), color = muted, fontSize = 9.sp, textAlign = TextAlign.Center)
-    }
     }
 }
 
