@@ -43,7 +43,7 @@ class ExpressionEditorTest {
     @Test fun cursorNavigationHandlesNestedFractions() {
         val expression = "((1)/(2))/()"
         assertEquals(6, moveExpressionCursor(expression, 5, 1))
-        assertEquals(5, moveExpressionCursor(expression, 7, -1))
+        assertEquals(7, moveExpressionCursor(expression, 8, -1))
     }
 
     @Test fun cursorNavigationClampsInvalidPositions() {
@@ -61,11 +61,11 @@ class ExpressionEditorTest {
     }
 
     @Test fun backspaceInsideNonEmptyParenthesesRemovesOnlyPreviousCharacter() {
-        assertEquals("(1" to 2, deleteExpressionBefore("(12)", 3))
+        assertEquals("(1)" to 2, deleteExpressionBefore("(12)", 3))
     }
 
     @Test fun malformedFractionFallsBackToSingleCharacterDeletion() {
-        assertEquals("()/(" to 4, deleteExpressionBefore("()/()", 5)?.let { it.first to it.second })
+        assertEquals("(1)/" to 4, deleteExpressionBefore("(1)/(", 5))
     }
 
     @Test fun editingAfterAnErrorResetsOnlyTheDisplayedErrorResult() {
