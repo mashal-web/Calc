@@ -42,7 +42,7 @@ def differentiate(expression, variable="x", at=None, angle_mode="DEG"):
 def integrate(expression, variable="x", lower=None, upper=None, angle_mode="DEG"):
     expression = bounded_text(expression, "Expression", 300)
     symbol = _symbol(variable)
-    parsed = parse_expression(expression)
+    parsed = parse_expression(expression, angle_mode=angle_mode)
     if parsed.free_symbols - {symbol}:
         raise ValueError("Expression contains variables other than the selected variable.")
     if (lower is None) != (upper is None):
