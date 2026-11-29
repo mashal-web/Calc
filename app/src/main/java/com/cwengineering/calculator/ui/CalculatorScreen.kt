@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -410,7 +411,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(rowGap)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(if (compact) 38.dp else 44.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -426,11 +427,11 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                     Text("CALVORA", color = white, fontSize = if (narrow) 17.sp else 19.sp, fontWeight = FontWeight.Black, letterSpacing = 2.2.sp, maxLines = 1)
                     Text("SCIENTIFIC  ·  BY EMIR DURRANI", color = muted, fontSize = 7.sp, letterSpacing = 1.05.sp, maxLines = 1)
                 }
-                Box(Modifier.clip(RoundedCornerShape(12.dp)).background(glass).clickable { showHistory = true }.padding(horizontal = 10.dp, vertical = 9.dp)) {
+                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(glass).clickable { showHistory = true }.semantics { contentDescription = "Open calculation history"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 9.dp)) {
                     Text("HISTORY", color = aqua, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
                 Spacer(Modifier.width(5.dp))
-                Box(Modifier.clip(RoundedCornerShape(12.dp)).background(glass).clickable { showSettings = true }.padding(horizontal = 10.dp, vertical = 9.dp)) {
+                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(glass).clickable { showSettings = true }.semantics { contentDescription = "Open appearance and calculator settings"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 9.dp)) {
                     Text(if (darkTheme) "DARK" else "LIGHT", color = aqua, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
@@ -445,7 +446,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(message, Modifier.weight(1f), color = muted, fontSize = 10.sp, maxLines = 1)
-                    Text(if (degrees) "DEG" else "RAD", Modifier.clip(RoundedCornerShape(8.dp)).background(aqua.copy(alpha = .14f)).clickable { degrees = !degrees }.padding(horizontal = 10.dp, vertical = 5.dp), color = aqua, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                    Text(if (degrees) "DEG" else "RAD", Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(aqua.copy(alpha = .14f)).clickable { degrees = !degrees }.semantics { contentDescription = if (degrees) "Degree mode. Switch to radians" else "Radian mode. Switch to degrees"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 5.dp), color = aqua, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                     if (shifted) Text("  SHIFT", color = gold, fontSize = 9.sp)
                     if (alpha) Text("  ALPHA", color = pink, fontSize = 9.sp)
                 }
