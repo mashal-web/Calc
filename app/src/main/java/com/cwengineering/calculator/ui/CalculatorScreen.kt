@@ -159,17 +159,25 @@ private val keyRows = listOf(
 fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("calvora_preferences", Context.MODE_PRIVATE) }
-    var expression by rememberSaveable { mutableStateOf("") }
-    var cursor by rememberSaveable { mutableStateOf(0) }
-    var result by rememberSaveable { mutableStateOf("0") }
-    var exactResult by rememberSaveable { mutableStateOf("") }
-    var answer by rememberSaveable { mutableStateOf(0.0) }
+    var expression by rememberSaveable { mutableStateOf(preferences.getString("draft_expression", "") ?: "") }
+    var cursor by rememberSaveable {
+        mutableStateOf(PersistenceRules.clampCursor(preferences.getInt("draft_cursor", 0), expression))
+    }
+    var result by rememberSaveable { mutableStateOf(preferences.getString("draft_result", "0") ?: "0") }
+    var exactResult by rememberSaveable { mutableStateOf(preferences.getString("draft_exact_result", "") ?: "") }
+    var answer by rememberSaveable {
+        mutableStateOf(PersistenceRules.finiteDouble(preferences.getString("draft_answer", "0"), 0.0))
+    }
     var degrees by rememberSaveable { mutableStateOf(preferences.getBoolean("degrees", true)) }
     var historyEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("history_enabled", true)) }
-    var overwriteMode by rememberSaveable { mutableStateOf(false) }
-    var resultFormat by rememberSaveable { mutableStateOf(preferences.getString("result_format", "NORM") ?: "NORM") }
+    var overwriteMode by rememberSaveable { mutableStateOf(preferences.getBoolean("draft_overwrite_mode", false)) }
+    var resultFormat by rememberSaveable {
+        mutableStateOf(preferences.getString("result_format", "NORM")?.takeIf { it in setOf("NORM", "SCI", "FIX") } ?: "NORM")
+    }
     var shifted by remember { mutableStateOf(false) }
-    var variableX by rememberSaveable { mutableStateOf(preferences.getString("variable_x", "0")?.toDoubleOrNull() ?: 0.0) }
+    var variableX by rememberSaveable {
+        mutableStateOf(PersistenceRules.finiteDouble(preferences.getString("variable_x", "0"), 0.0))
+    }
     var message by remember { mutableStateOf("Ready") }
     var showHistory by remember { mutableStateOf(false) }
     var showQr by remember { mutableStateOf(false) }
@@ -205,7 +213,10 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             runCatching { JSONObject(preferences.getString("variables", "{}") ?: "{}") }
                 .getOrDefault(JSONObject()).let { saved ->
                     listOf("a", "b", "c", "d", "e", "f", "y", "z").forEach { key ->
-                        if (saved.has(key)) put(key, saved.optDouble(key))
+                        if (saved.has(key)) {
+                            val value = saved.optDouble(key, Double.NaN)
+                            if (value.isFinite()) put(key, value)
+                        }
                     }
                 }
         }
@@ -216,16 +227,31 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             if (preferences.getBoolean("history_enabled", true)) {
                 runCatching { JSONArray(preferences.getString("history", "[]") ?: "[]") }
                     .getOrDefault(JSONArray()).let { saved ->
-                        for (index in 0 until saved.length()) {
-                            val item = saved.optJSONObject(index) ?: continue
-                            add(item.optString("expression") to item.optString("result"))
+                        val restored = buildList {
+                            for (index in 0 until saved.length()) {
+                                val item = saved.optJSONObject(index) ?: continue
+                                add(item.optString("expression") to item.optString("result"))
+                            }
                         }
+                        addAll(PersistenceRules.sanitizeHistory(restored))
                     }
             }
         }
     }
+    LaunchedEffect(expression, cursor, result, exactResult, answer, overwriteMode) {
+        preferences.edit()
+            .putString("draft_expression", expression)
+            .putInt("draft_cursor", PersistenceRules.clampCursor(cursor, expression))
+            .putString("draft_result", result)
+            .putString("draft_exact_result", exactResult)
+            .putString("draft_answer", answer.toString())
+            .putBoolean("draft_overwrite_mode", overwriteMode)
+            .putInt("persistence_version", 2)
+            .apply()
+    }
     LaunchedEffect(degrees) { preferences.edit().putBoolean("degrees", degrees).apply() }
     LaunchedEffect(resultFormat) { preferences.edit().putString("result_format", resultFormat).apply() }
+    LaunchedEffect(overwriteMode) { preferences.edit().putBoolean("draft_overwrite_mode", overwriteMode).apply() }
     LaunchedEffect(variableX) { preferences.edit().putString("variable_x", variableX.toString()).apply() }
     LaunchedEffect(variableMemory.toMap()) {
         val saved = JSONObject()
@@ -304,7 +330,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             if (historyEnabled) {
                 history.add(0, expression to result)
                 historyIndex = -1
-                if (history.size > 30) history.removeAt(history.lastIndex)
+                while (history.size > PersistenceRules.MAX_HISTORY_ENTRIES) history.removeAt(history.lastIndex)
             }
             message = "Calculated"
         } catch (e: Exception) {
