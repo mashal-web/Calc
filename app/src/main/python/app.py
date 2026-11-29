@@ -53,7 +53,7 @@ def api_calculate():
 def api_differentiate():
     data = request.get_json(silent=True) or {}
     try:
-        result = differentiate(data.get("expression", ""), data.get("variable", "x"), data.get("at"))
+        result = differentiate(data.get("expression", ""), data.get("variable", "x"), data.get("at"), data.get("angle_mode", "DEG"))
         return jsonify({"ok": True, "result": result})
     except (ValueError, TypeError) as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
@@ -63,7 +63,7 @@ def api_differentiate():
 def api_integrate():
     data = request.get_json(silent=True) or {}
     try:
-        result = integrate(data.get("expression", ""), data.get("variable", "x"), data.get("lower"), data.get("upper"))
+        result = integrate(data.get("expression", ""), data.get("variable", "x"), data.get("lower"), data.get("upper"), data.get("angle_mode", "DEG"))
         return jsonify({"ok": True, "result": result})
     except (ValueError, TypeError) as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
