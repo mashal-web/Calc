@@ -1,59 +1,59 @@
 # CALVORA — Scientific Calculator
 
-CALVORA is a native Android scientific calculator with a natural mathematical display and an original interface inspired by the general scientific-calculator form factor. The app is written in Kotlin with Jetpack Compose and uses an independent expression evaluator.
+CALVORA is an independent scientific-calculator project by **Emir Durrani**. The repository contains a native Android calculator and a Python/SymPy companion interface.
 
-**Author:** Emir Durrani
+## Android application
 
-## Current foundation
+- Kotlin, Jetpack Compose and Material 3; min SDK 24, target SDK 35.
+- Fixed nine-row, 50-position keypad layout (two intentionally blank positions); responsive sizing with no vertical scrolling on the main calculator screen.
+- Monochrome graphite/silver identity with dark and light themes.
+- Natural expression display, cursor editing, fraction templates and long-expression horizontal navigation.
+- Arithmetic, precedence, implicit multiplication, powers, factorial, percent, constants, variables, trigonometric/inverse/hyperbolic functions, roots and logarithms.
+- DEG/RAD modes and standard/scientific/fixed result formatting.
+- Exact rational results for arithmetic-only expressions, shown separately from their decimal approximations.
+- Statistics, value tables, numerical equation root finding, matrices (up to 6×6), 2D/3D vector operations and basic complex-number operations.
+- Numerical differentiation (five-point central difference) and definite integration (composite Simpson method with an estimated error).
+- Symbolic differentiation and integration for real polynomials in x up to degree 12.
+- Optional on-device calculation history and persistent variable memory/settings.
 
-- Native Android application using Kotlin, Jetpack Compose and Material 3
-- Nine-row, 44-position keypad prototype inspired by the fx-991CW control groups
-- Color-coded number, scientific, operator, system and action keys
-- Expression and result display
-- Degree/radian switching
-- Cursor movement, clear and delete controls
-- Fraction-entry template
-- Scientific expression parser with operator precedence
-- Trigonometric and inverse trigonometric functions, logarithms, roots, factorial, percent, constants and powers
-- Implicit multiplication for expressions such as `2π`, `3(2+2)` and `2sin(30)`
-- Unit tests for core calculation behavior
-- GitHub Actions workflow for unit tests and debug APK build
+## Python companion
 
-## Build
+The Flask/SymPy companion provides:
+- Allowlisted expression evaluation with exact and approximate output.
+- Symbolic differentiation and integration, with numerical evaluation for supported definite integrals.
+- Equation solving, matrices, statistics, vectors, unit conversions and base conversions.
+- Responsive monochrome web interface and a service-worker offline shell.
+
+Run it locally from the repository root:
+
+~~~bash
+python -m pip install -r requirements.txt
+python app/src/main/python/app.py
+~~~
+
+Then open http://127.0.0.1:5000.
+
+## Build and test
 
 Requires JDK 17, Android SDK 35 and Gradle 8.11.1 or compatible.
 
-```bash
+~~~bash
 gradle testDebugUnitTest
 gradle assembleDebug
-```
+python -m pytest
+~~~
 
-The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
+GitHub Actions runs the Android unit tests and debug APK build, and separately runs the Python test suite. The APK is uploaded as a workflow artifact.
 
-## Project structure
+## Known limitations
 
-- `app/src/main/java/com/cwengineering/calculator/MainActivity.kt` — Android entry point
-- `ui/CalculatorScreen.kt` — display, keypad and interaction state
-- `ui/CalcPalette.kt` — color system and Material theme
-- `engine/CalculatorEngine.kt` — expression parser and numerical functions
-- `app/src/test/.../CalculatorEngineTest.kt` — engine tests
+- Android symbolic calculus is deliberately limited to real polynomials in one variable, degree 12 or lower. Other expressions use numerical calculus or report that symbolic handling is unsupported.
+- Android numerical differentiation and integration are approximations; the integration screen shows an error estimate.
+- The Android equation solver uses Newton iteration and returns one root near the supplied initial guess; it does not guarantee all roots.
+- Android complex arithmetic is provided in a separate component-based mode; complex expressions are not yet accepted by the main expression parser.
+- Exact rational display currently covers arithmetic-only expressions. Transcendental functions and general surds use numerical results.
+- QR export and device power-off are not implemented; those secondary key actions are reported as unavailable rather than simulated.
 
-## Planned next phases
+## Attribution
 
-- Accurate physical-key spacing, sizing and secondary key legends
-- Full variable storage and assignment
-- Persistent calculation history
-- Exact fractions and surd formatting
-- Equation, inequality, matrix, vector, statistics, table, spreadsheet, complex and Base-N modes
-- Settings, format conversion, catalog and tools screens
-- Accessibility and small-screen layout verification
-
-## Brand identity
-
-- App name: CALVORA
-- Product: Scientific Calculator
-- Author: Emir Durrani
-
-## Scope and attribution
-
-This is an independent implementation inspired by the general scientific-calculator form factor. It is not Casio software, is not affiliated with Casio, and does not include Casio firmware or proprietary source code.
+CALVORA is an independent project inspired by the general form factor of scientific calculators. It is not Casio software, is not affiliated with Casio, and does not include Casio firmware or proprietary source code.
