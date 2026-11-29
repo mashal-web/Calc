@@ -32,7 +32,7 @@ def service_worker():
 
 @app.get("/api/health")
 def health():
-    return jsonify({"ok": True, "name": "CW Engineering"})
+    return jsonify({"ok": True, "name": "CALVORA"})
 
 @app.post("/api/calculate")
 def api_calculate():
