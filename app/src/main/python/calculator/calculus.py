@@ -16,7 +16,7 @@ def _numeric_bound(value, name):
     numeric = sp.N(expression, 16)
     if numeric.is_finite is not True:
         raise ValueError(f"{name} must be finite.")
-    return numeric
+    return expression
 
 
 def differentiate(expression, variable="x", at=None):
