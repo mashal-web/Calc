@@ -8,7 +8,7 @@ class PolynomialCalculusTest {
     @Test fun differentiatesPolynomialsSymbolically() {
         assertEquals("3x^2 + 4x - 5", PolynomialCalculus.derivative("x^3 + 2x^2 - 5x + 7"))
         assertEquals("0", PolynomialCalculus.derivative("9"))
-        assertEquals("2x", PolynomialCalculus.derivative("(x+1)^2 - 1"))
+        assertEquals("2x + 2", PolynomialCalculus.derivative("(x+1)^2 - 1"))
     }
 
     @Test fun integratesPolynomialsSymbolically() {
