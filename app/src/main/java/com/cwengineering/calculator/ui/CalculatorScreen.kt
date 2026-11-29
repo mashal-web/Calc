@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -153,6 +154,24 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var showMenu by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var activeMenu by remember { mutableStateOf("HOME") }
+    var modeExpression by rememberSaveable { mutableStateOf("x^2") }
+    var modeOutput by rememberSaveable { mutableStateOf("") }
+    var statisticsInput by rememberSaveable { mutableStateOf("2, 4, 4, 4, 5, 5, 7, 9") }
+    var tableStart by rememberSaveable { mutableStateOf("0") }
+    var tableEnd by rememberSaveable { mutableStateOf("5") }
+    var tableStep by rememberSaveable { mutableStateOf("1") }
+    var equationGuess by rememberSaveable { mutableStateOf("2") }
+    var calculusPoint by rememberSaveable { mutableStateOf("2") }
+    var calculusLower by rememberSaveable { mutableStateOf("0") }
+    var calculusUpper by rememberSaveable { mutableStateOf("1") }
+    var matrixA by rememberSaveable { mutableStateOf("1,2;3,4") }
+    var matrixB by rememberSaveable { mutableStateOf("5,6;7,8") }
+    var vectorA by rememberSaveable { mutableStateOf("1,2,3") }
+    var vectorB by rememberSaveable { mutableStateOf("4,5,6") }
+    var complexAReal by rememberSaveable { mutableStateOf("1") }
+    var complexAImaginary by rememberSaveable { mutableStateOf("2") }
+    var complexBReal by rememberSaveable { mutableStateOf("3") }
+    var complexBImaginary by rememberSaveable { mutableStateOf("-1") }
     val variableMemory = remember(preferences) {
         mutableStateMapOf<String, Double>().apply {
             runCatching { JSONObject(preferences.getString("variables", "{}") ?: "{}") }
@@ -412,10 +431,159 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             Text("History entries: " + history.size, color = muted)
                         }
                         "HOME" -> {
-                            Text("Calculate mode is active. Other modes will be added in later stages.", color = muted)
-                            listOf("Statistics", "Table", "Equation", "Spreadsheet", "Math Box").forEach { mode ->
-                                Text(mode + " — coming in a later stage", color = muted)
+                            Text("Choose a calculation mode", color = muted)
+                            listOf(
+                                "Calculate" to "CALCULATE",
+                                "Statistics" to "STATISTICS",
+                                "Table" to "TABLE",
+                                "Equation solver" to "EQUATION",
+                                "Matrix" to "MATRIX",
+                                "Vector" to "VECTOR",
+                                "Complex numbers" to "COMPLEX",
+                                "Numerical calculus" to "CALCULUS"
+                            ).forEach { (label, destination) ->
+                                TextButton(onClick = {
+                                    activeMenu = destination
+                                    modeOutput = ""
+                                    if (destination == "CALCULATE") showMenu = false
+                                }) { Text(label, color = aqua) }
                             }
+                        }
+                        "STATISTICS" -> {
+                            Text("Enter comma-separated real values", color = muted)
+                            OutlinedTextField(value = statisticsInput, onValueChange = { statisticsInput = it }, label = { Text("Data") }, modifier = Modifier.fillMaxWidth())
+                            TextButton(onClick = {
+                                runCatching {
+                                    val values = statisticsInput.split(",").map { it.trim().toDoubleOrNull() ?: error("Enter valid comma-separated numbers") }
+                                    val stats = StatisticsTools.summarize(values)
+                                    modeOutput = "n = ${stats.count}\nMean = ${CalculatorEngine.format(stats.mean)}\nMedian = ${CalculatorEngine.format(stats.median)}\nMode = ${if (stats.modes.isEmpty()) "None" else stats.modes.joinToString()}\nPopulation SD = ${CalculatorEngine.format(stats.populationStandardDeviation)}\nMin = ${CalculatorEngine.format(stats.minimum)}\nMax = ${CalculatorEngine.format(stats.maximum)}"
+                                }.onFailure { modeOutput = it.message ?: "Statistics could not be calculated" }
+                            }) { Text("Analyze", color = aqua) }
+                            Text(modeOutput, color = white)
+                        }
+                        "TABLE" -> {
+                            OutlinedTextField(value = modeExpression, onValueChange = { modeExpression = it }, label = { Text("f(x)") }, modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedTextField(value = tableStart, onValueChange = { tableStart = it }, label = { Text("Start") }, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = tableEnd, onValueChange = { tableEnd = it }, label = { Text("End") }, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = tableStep, onValueChange = { tableStep = it }, label = { Text("Step") }, modifier = Modifier.weight(1f))
+                            }
+                            TextButton(onClick = {
+                                runCatching {
+                                    val rows = TableTools.generate(modeExpression, tableStart.toDouble(), tableEnd.toDouble(), tableStep.toDouble(), degrees)
+                                    modeOutput = rows.joinToString("\n") { "x = ${CalculatorEngine.format(it.x)}    f(x) = ${CalculatorEngine.format(it.y)}" }
+                                }.onFailure { modeOutput = it.message ?: "Table could not be generated" }
+                            }) { Text("Generate table", color = aqua) }
+                            Text(modeOutput, color = white)
+                        }
+                        "EQUATION" -> {
+                            Text("Solve f(x) = 0 near an initial estimate", color = muted)
+                            OutlinedTextField(value = modeExpression, onValueChange = { modeExpression = it }, label = { Text("f(x)") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = equationGuess, onValueChange = { equationGuess = it }, label = { Text("Initial guess") }, modifier = Modifier.fillMaxWidth())
+                            TextButton(onClick = {
+                                runCatching {
+                                    val root = EquationSolver.solve(modeExpression, equationGuess.toDouble(), degrees)
+                                    modeOutput = "x ≈ ${CalculatorEngine.format(root.value)}\nResidual = ${CalculatorEngine.format(root.residual)}\nIterations = ${root.iterations}\nOne root near the supplied estimate."
+                                }.onFailure { modeOutput = it.message ?: "Equation could not be solved" }
+                            }) { Text("Find root", color = aqua) }
+                            Text(modeOutput, color = white)
+                        }
+                        "MATRIX" -> {
+                            Text("Matrices: up to 6 × 6", color = muted)
+                            OutlinedTextField(value = matrixA, onValueChange = { matrixA = it }, label = { Text("Matrix A (rows separated by ;)") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = matrixB, onValueChange = { matrixB = it }, label = { Text("Matrix B") }, modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                listOf("det(A)", "inv(A)", "A+B", "A×B", "Aᵀ").forEach { operation ->
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            val a = parseMatrixInput(matrixA)
+                                            val value = when (operation) {
+                                                "det(A)" -> CalculatorEngine.format(MatrixTools.determinant(a))
+                                                "inv(A)" -> MatrixTools.inverse(a).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                "A+B" -> MatrixTools.add(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                "A×B" -> MatrixTools.multiply(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                else -> MatrixTools.transpose(a).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                            }
+                                            modeOutput = value
+                                        }.onFailure { modeOutput = it.message ?: "Matrix operation failed" }
+                                    }) { Text(operation, color = aqua) }
+                                }
+                            }
+                            Text(modeOutput, color = white)
+                        }
+                        "VECTOR" -> {
+                            OutlinedTextField(value = vectorA, onValueChange = { vectorA = it }, label = { Text("Vector A (comma-separated)") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = vectorB, onValueChange = { vectorB = it }, label = { Text("Vector B") }, modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                listOf("Magnitude", "Dot", "Cross", "Angle").forEach { operation ->
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            val a = parseVectorInput(vectorA)
+                                            val b = parseVectorInput(vectorB)
+                                            modeOutput = when (operation) {
+                                                "Magnitude" -> CalculatorEngine.format(VectorTools.magnitude(a))
+                                                "Dot" -> CalculatorEngine.format(VectorTools.dot(a, b))
+                                                "Cross" -> VectorTools.cross(a, b).joinToString(", ")
+                                                else -> CalculatorEngine.format(VectorTools.angleDegrees(a, b)) + "°"
+                                            }
+                                        }.onFailure { modeOutput = it.message ?: "Vector operation failed" }
+                                    }) { Text(operation, color = aqua) }
+                                }
+                            }
+                            Text(modeOutput, color = white)
+                        }
+                        "COMPLEX" -> {
+                            Text("Enter real and imaginary components", color = muted)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedTextField(value = complexAReal, onValueChange = { complexAReal = it }, label = { Text("A real") }, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = complexAImaginary, onValueChange = { complexAImaginary = it }, label = { Text("A imag") }, modifier = Modifier.weight(1f))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedTextField(value = complexBReal, onValueChange = { complexBReal = it }, label = { Text("B real") }, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = complexBImaginary, onValueChange = { complexBImaginary = it }, label = { Text("B imag") }, modifier = Modifier.weight(1f))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                listOf("A+B", "A−B", "A×B", "A÷B", "|A|", "√A").forEach { operation ->
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            val a = ComplexNumber(complexAReal.toDouble(), complexAImaginary.toDouble())
+                                            val b = ComplexNumber(complexBReal.toDouble(), complexBImaginary.toDouble())
+                                            modeOutput = when (operation) {
+                                                "A+B" -> (a + b).format()
+                                                "A−B" -> (a - b).format()
+                                                "A×B" -> (a * b).format()
+                                                "A÷B" -> (a / b).format()
+                                                "|A|" -> CalculatorEngine.format(a.magnitude())
+                                                else -> a.squareRoot().format()
+                                            }
+                                        }.onFailure { modeOutput = it.message ?: "Complex operation failed" }
+                                    }) { Text(operation, color = aqua) }
+                                }
+                            }
+                            Text(modeOutput, color = white)
+                        }
+                        "CALCULUS" -> {
+                            Text("Numerical calculus uses finite differences and Simpson integration.", color = muted)
+                            OutlinedTextField(value = modeExpression, onValueChange = { modeExpression = it }, label = { Text("f(x)") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = calculusPoint, onValueChange = { calculusPoint = it }, label = { Text("Differentiate at x") }, modifier = Modifier.fillMaxWidth())
+                            TextButton(onClick = {
+                                runCatching {
+                                    val x = calculusPoint.toDouble()
+                                    val value = NumericalCalculus.derivative(modeExpression, x, degrees)
+                                    modeOutput = "f'(x) at x=${CalculatorEngine.format(x)} ≈ ${CalculatorEngine.format(value)}"
+                                }.onFailure { modeOutput = it.message ?: "Derivative could not be calculated" }
+                            }) { Text("Differentiate", color = aqua) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedTextField(value = calculusLower, onValueChange = { calculusLower = it }, label = { Text("Lower") }, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = calculusUpper, onValueChange = { calculusUpper = it }, label = { Text("Upper") }, modifier = Modifier.weight(1f))
+                            }
+                            TextButton(onClick = {
+                                runCatching {
+                                    val integral = NumericalCalculus.integrate(modeExpression, calculusLower.toDouble(), calculusUpper.toDouble(), degrees)
+                                    modeOutput = "Integral ≈ ${CalculatorEngine.format(integral.value)}\nEstimated error ≈ ${CalculatorEngine.format(integral.estimatedAbsoluteError)}\nIntervals = ${integral.intervals}"
+                                }.onFailure { modeOutput = it.message ?: "Integral could not be calculated" }
+                            }) { Text("Integrate", color = aqua) }
+                            Text(modeOutput, color = white)
                         }
                         else -> Text("QR sharing is not enabled yet.", color = muted)
                     }
