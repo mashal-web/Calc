@@ -167,7 +167,10 @@ object VectorTools {
         require(values.all { it.isFinite() }) { "Vector components must be finite" }
         return values
     }
-    fun magnitude(values: List<Double>): Double = hypot(*checked(values).toDoubleArray())
+    fun magnitude(values: List<Double>): Double {
+        val vector = checked(values)
+        return if (vector.size == 2) hypot(vector[0], vector[1]) else hypot(hypot(vector[0], vector[1]), vector[2])
+    }
     fun dot(left: List<Double>, right: List<Double>): Double {
         val a = checked(left); val b = checked(right)
         require(a.size == b.size) { "Vectors must have equal dimensions" }
@@ -207,7 +210,7 @@ data class ComplexNumber(val real: Double, val imaginary: Double) {
     fun squareRoot(): ComplexNumber {
         val magnitude = magnitude()
         val realPart = sqrt(maxOf(0.0, (magnitude + real) / 2.0))
-        val imaginaryPart = kotlin.math.copySign(sqrt(maxOf(0.0, (magnitude - real) / 2.0)), imaginary)
+        val imaginaryPart = Math.copySign(sqrt(maxOf(0.0, (magnitude - real) / 2.0)), imaginary)
         return ComplexNumber(realPart, imaginaryPart)
     }
     fun format(): String = when {
