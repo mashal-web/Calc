@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 import com.cwengineering.calculator.engine.CalculatorEngine
 import android.content.Context
 import org.json.JSONArray
@@ -146,6 +147,8 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var answer by rememberSaveable { mutableStateOf(0.0) }
     var degrees by rememberSaveable { mutableStateOf(preferences.getBoolean("degrees", true)) }
     var historyEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("history_enabled", true)) }
+    var overwriteMode by rememberSaveable { mutableStateOf(false) }
+    var resultFormat by rememberSaveable { mutableStateOf("NORM") }
     var shifted by remember { mutableStateOf(false) }
     var alpha by remember { mutableStateOf(false) }
     var variableX by rememberSaveable { mutableStateOf(preferences.getString("variable_x", "0")?.toDoubleOrNull() ?: 0.0) }
@@ -227,9 +230,27 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val muted = if (darkTheme) Color(0xFFA3A8B0) else Color(0xFF70757D)
 
     fun insert(value: String) {
-        expression = expression.substring(0, cursor) + value + expression.substring(cursor)
+        if (overwriteMode && cursor < expression.length) {
+            val end = (cursor + value.length).coerceAtMost(expression.length)
+            expression = expression.replaceRange(cursor, end, value)
+        } else {
+            expression = expression.substring(0, cursor) + value + expression.substring(cursor)
+        }
         cursor += value.length
-        message = "Editing"
+        message = if (overwriteMode) "Overwrite mode" else "Editing"
+    }
+    fun formatResult(value: Double): String = when (resultFormat) {
+        "SCI" -> String.format(Locale.US, "%.8e", value)
+        "FIX" -> if (value == 0.0) "0" else String.format(Locale.US, "%.6f", value).trimEnd('0').trimEnd('.')
+        else -> CalculatorEngine.format(value)
+    }
+    fun decimalToDms(value: Double): String {
+        val sign = if (value < 0.0) "−" else ""
+        val totalSeconds = kotlin.math.abs(value) * 3600.0
+        val degreesPart = kotlin.math.floor(totalSeconds / 3600.0).toInt()
+        val minutesPart = kotlin.math.floor((totalSeconds - degreesPart * 3600.0) / 60.0).toInt()
+        val secondsPart = totalSeconds - degreesPart * 3600.0 - minutesPart * 60.0
+        return sign + degreesPart + "° " + minutesPart + "' " + String.format(Locale.US, "%.2f", secondsPart) + String.fromCharCode(34)
     }
     fun deleteBefore() {
         val edit = deleteExpressionBefore(expression, cursor)
@@ -247,7 +268,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         try {
             val normalized = expression.replace("×", "*").replace("÷", "/").replace("−", "-")
             answer = CalculatorEngine.evaluate(normalized, degrees, variableMemory.toMap() + ("x" to variableX))
-            result = CalculatorEngine.format(answer)
+            result = formatResult(answer)
             if (historyEnabled) {
                 history.add(0, expression to result)
                 historyIndex = -1
@@ -309,19 +330,19 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 }
             }
             "OK", "EQUALS", "APPROX" -> evaluate()
-            "X" -> if (alpha) { variableX = answer; message = "Stored Ans in X" } else insert("x")
+            "X" -> insert("x")
             "PI" -> insert("π")
             "E" -> insert("e")
-            "I" -> { insert("i"); message = "Complex numbers are not supported yet" }
-            "INSERT" -> message = "Insert mode"
+            "I" -> { activeMenu = "COMPLEX"; showMenu = true; message = "Complex number tools" }
+            "INSERT" -> { overwriteMode = !overwriteMode; message = if (overwriteMode) "Overwrite mode" else "Insert mode" }
             "OFF" -> message = "Power off is unavailable in the app"
             "ALPHA_A", "ALPHA_B", "ALPHA_C", "ALPHA_D", "ALPHA_E", "ALPHA_F", "ALPHA_Y", "ALPHA_Z" -> {
                 val variable = action.removePrefix("ALPHA_").lowercase()
                 insert(variable)
                 message = if (variableMemory.containsKey(variable)) "Variable $variable recalled" else "Variable $variable has no stored value"
             }
-            "DMS" -> message = "Degree-minute-second conversion selected"
-            "NEGATE" -> insert("(-")
+            "DMS" -> { result = decimalToDms(answer); message = "Answer shown in degree-minute-second format" }
+            "NEGATE" -> insertTemplate("(-")
             "FRACTION" -> {
                 insert("()/()")
                 cursor = (cursor - 4).coerceAtLeast(0)
@@ -345,12 +366,16 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             "LN" -> insertTemplate("ln(")
             "COMMA" -> insert(",")
             "SCI_NOTATION" -> insert("×10^")
-            "FORMAT" -> message = "Standard result format"
+            "FORMAT" -> {
+                resultFormat = when (resultFormat) { "NORM" -> "SCI"; "SCI" -> "FIX"; else -> "NORM" }
+                result = formatResult(answer)
+                message = "Result format: $resultFormat"
+            }
             "OPEN" -> insert("(")
             "CLOSE" -> insert(")")
             "FACT" -> insert("!")
             "PERCENT" -> insert("%")
-            "ANS" -> insert(CalculatorEngine.format(answer))
+            "ANS" -> insert(formatResult(answer))
             "MULTIPLY" -> insert("×")
             "DIVIDE" -> insert("÷")
             "PLUS" -> insert("+")
@@ -678,7 +703,8 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                     Text(message, Modifier.weight(1f), color = muted, fontSize = 10.sp, maxLines = 1)
                     Text(if (degrees) "DEG" else "RAD", Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(aqua.copy(alpha = .14f)).clickable { degrees = !degrees }.semantics { contentDescription = if (degrees) "Degree mode. Switch to radians" else "Radian mode. Switch to degrees"; role = Role.Button }.padding(horizontal = 10.dp, vertical = 5.dp), color = aqua, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                     if (shifted) Text("  SHIFT", color = gold, fontSize = 9.sp)
-                    if (alpha) Text("  ALPHA", color = pink, fontSize = 9.sp)
+                    if (overwriteMode) Text("  INS", color = pink, fontSize = 9.sp)
+                    Text("  $resultFormat", color = muted, fontSize = 8.sp)
                 }
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.CenterEnd) {
                     NaturalExpressionDisplay(
