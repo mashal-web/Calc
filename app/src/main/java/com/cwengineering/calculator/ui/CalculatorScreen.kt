@@ -183,6 +183,11 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     var tableEnd by rememberSaveable { mutableStateOf("5") }
     var tableStep by rememberSaveable { mutableStateOf("1") }
     var equationGuess by rememberSaveable { mutableStateOf("2") }
+    var equationLower by rememberSaveable { mutableStateOf("1") }
+    var equationUpper by rememberSaveable { mutableStateOf("3") }
+    var regressionX by rememberSaveable { mutableStateOf("1,2,3,4,5") }
+    var regressionY by rememberSaveable { mutableStateOf("2,4,5,4,5") }
+    var complexPower by rememberSaveable { mutableStateOf("2") }
     var calculusPoint by rememberSaveable { mutableStateOf("2") }
     var calculusLower by rememberSaveable { mutableStateOf("0") }
     var calculusUpper by rememberSaveable { mutableStateOf("1") }
@@ -524,6 +529,7 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             listOf(
                                 "Calculate" to "CALCULATE",
                                 "Statistics" to "STATISTICS",
+                                "Linear regression" to "REGRESSION",
                                 "Table" to "TABLE",
                                 "Equation solver" to "EQUATION",
                                 "Matrix" to "MATRIX",
@@ -543,11 +549,40 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             OutlinedTextField(value = statisticsInput, onValueChange = { statisticsInput = it }, label = { Text("Data") }, modifier = Modifier.fillMaxWidth())
                             TextButton(onClick = {
                                 runCatching {
-                                    val values = statisticsInput.split(",").map { it.trim().toDoubleOrNull() ?: error("Enter valid comma-separated numbers") }
+                                    val values = statisticsInput.split(",", ";", " ").filter { it.isNotBlank() }
+                                        .map { it.trim().toDoubleOrNull()?.takeIf { value -> value.isFinite() } ?: error("Enter finite numeric values") }
                                     val stats = StatisticsTools.summarize(values)
-                                    modeOutput = "n = ${stats.count}\nMean = ${CalculatorEngine.format(stats.mean)}\nMedian = ${CalculatorEngine.format(stats.median)}\nMode = ${if (stats.modes.isEmpty()) "None" else stats.modes.joinToString()}\nPopulation SD = ${CalculatorEngine.format(stats.populationStandardDeviation)}\nMin = ${CalculatorEngine.format(stats.minimum)}\nMax = ${CalculatorEngine.format(stats.maximum)}"
+                                    modeOutput = "n = " + stats.count +
+                                        "\nMean = " + CalculatorEngine.format(stats.mean) +
+                                        "\nMedian = " + CalculatorEngine.format(stats.median) +
+                                        "\nMode = " + (if (stats.modes.isEmpty()) "None" else stats.modes.joinToString { CalculatorEngine.format(it) }) +
+                                        "\nPopulation variance = " + CalculatorEngine.format(stats.populationVariance) +
+                                        "\nPopulation SD = " + CalculatorEngine.format(stats.populationStandardDeviation) +
+                                        "\nSample variance = " + (stats.sampleVariance?.let { CalculatorEngine.format(it) } ?: "n/a") +
+                                        "\nSample SD = " + (stats.sampleStandardDeviation?.let { CalculatorEngine.format(it) } ?: "n/a") +
+                                        "\nMin = " + CalculatorEngine.format(stats.minimum) +
+                                        "\nMax = " + CalculatorEngine.format(stats.maximum)
                                 }.onFailure { modeOutput = it.message ?: "Statistics could not be calculated" }
                             }) { Text("Analyze", color = aqua) }
+                            Text(modeOutput, color = white)
+                        }
+                        "REGRESSION" -> {
+                            Text("Enter paired x and y values in matching order", color = muted)
+                            OutlinedTextField(value = regressionX, onValueChange = { regressionX = it }, label = { Text("X values") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = regressionY, onValueChange = { regressionY = it }, label = { Text("Y values") }, modifier = Modifier.fillMaxWidth())
+                            TextButton(onClick = {
+                                runCatching {
+                                    fun parseData(source: String) = source.split(",", ";", " ").filter { it.isNotBlank() }
+                                        .map { it.toDoubleOrNull()?.takeIf { value -> value.isFinite() } ?: error("Enter finite numeric data") }
+                                    val fit = RegressionTools.linear(parseData(regressionX), parseData(regressionY))
+                                    modeOutput = "n = " + fit.count + "\ny = " + CalculatorEngine.format(fit.slope) + "x " +
+                                        (if (fit.intercept < 0) "− " else "+ ") + CalculatorEngine.format(kotlin.math.abs(fit.intercept)) +
+                                        "\nSlope = " + CalculatorEngine.format(fit.slope) +
+                                        "\nIntercept = " + CalculatorEngine.format(fit.intercept) +
+                                        "\nCorrelation r = " + (fit.correlation?.let { CalculatorEngine.format(it) } ?: "undefined") +
+                                        "\nR² = " + (fit.coefficientOfDetermination?.let { CalculatorEngine.format(it) } ?: "undefined")
+                                }.onFailure { modeOutput = it.message ?: "Regression could not be calculated" }
+                            }) { Text("Fit line", color = aqua) }
                             Text(modeOutput, color = white)
                         }
                         "TABLE" -> {
@@ -566,23 +601,37 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             Text(modeOutput, color = white)
                         }
                         "EQUATION" -> {
-                            Text("Solve f(x) = 0 near an initial estimate", color = muted)
+                            Text("Find a real root of f(x) = 0", color = muted)
                             OutlinedTextField(value = modeExpression, onValueChange = { modeExpression = it }, label = { Text("f(x)") }, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(value = equationGuess, onValueChange = { equationGuess = it }, label = { Text("Initial guess") }, modifier = Modifier.fillMaxWidth())
-                            TextButton(onClick = {
-                                runCatching {
-                                    val root = EquationSolver.solve(modeExpression, equationGuess.toDouble(), degrees)
-                                    modeOutput = "x ≈ ${CalculatorEngine.format(root.value)}\nResidual = ${CalculatorEngine.format(root.residual)}\nIterations = ${root.iterations}\nOne root near the supplied estimate."
-                                }.onFailure { modeOutput = it.message ?: "Equation could not be solved" }
-                            }) { Text("Find root", color = aqua) }
+                            OutlinedTextField(value = equationGuess, onValueChange = { equationGuess = it }, label = { Text("Newton initial guess") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = equationLower, onValueChange = { equationLower = it }, label = { Text("Bisection lower bound") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = equationUpper, onValueChange = { equationUpper = it }, label = { Text("Bisection upper bound") }, modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                TextButton(onClick = {
+                                    runCatching {
+                                        val root = EquationSolver.solve(modeExpression, equationGuess.toDouble(), degrees)
+                                        modeOutput = "Newton root x ≈ " + CalculatorEngine.format(root.value) +
+                                            "\nResidual = " + CalculatorEngine.format(root.residual) +
+                                            "\nIterations = " + root.iterations + "\nOne root near the initial estimate."
+                                    }.onFailure { modeOutput = it.message ?: "Newton solver could not converge" }
+                                }) { Text("Newton", color = aqua) }
+                                TextButton(onClick = {
+                                    runCatching {
+                                        val root = EquationSolver.solveBracketed(modeExpression, equationLower.toDouble(), equationUpper.toDouble(), degrees)
+                                        modeOutput = "Bracketed root x ≈ " + CalculatorEngine.format(root.value) +
+                                            "\nResidual = " + CalculatorEngine.format(root.residual) +
+                                            "\nIterations = " + root.iterations + "\nBisection requires a sign-changing interval."
+                                    }.onFailure { modeOutput = it.message ?: "Bisection could not converge" }
+                                }) { Text("Bisection", color = aqua) }
+                            }
                             Text(modeOutput, color = white)
                         }
                         "MATRIX" -> {
-                            Text("Matrices: up to 6 × 6", color = muted)
+                            Text("Matrices: up to 6 × 6. For Ax=b, enter b as a single-column matrix.", color = muted)
                             OutlinedTextField(value = matrixA, onValueChange = { matrixA = it }, label = { Text("Matrix A (rows separated by ;)") }, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(value = matrixB, onValueChange = { matrixB = it }, label = { Text("Matrix B") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = matrixB, onValueChange = { matrixB = it }, label = { Text("Matrix B / vector b") }, modifier = Modifier.fillMaxWidth())
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                listOf("det(A)", "inv(A)", "A+B", "A×B", "Aᵀ").forEach { operation ->
+                                listOf("det(A)", "inv(A)", "A+B", "A−B", "A×B", "Aᵀ", "Solve Ax=b").forEach { operation ->
                                     TextButton(onClick = {
                                         runCatching {
                                             val a = parseMatrixInput(matrixA)
@@ -590,7 +639,9 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                                                 "det(A)" -> CalculatorEngine.format(MatrixTools.determinant(a))
                                                 "inv(A)" -> MatrixTools.inverse(a).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
                                                 "A+B" -> MatrixTools.add(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                "A−B" -> MatrixTools.subtract(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
                                                 "A×B" -> MatrixTools.multiply(a, parseMatrixInput(matrixB)).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
+                                                "Solve Ax=b" -> MatrixTools.solve(a, parseMatrixInput(matrixB)).joinToString(", ") { CalculatorEngine.format(it) }
                                                 else -> MatrixTools.transpose(a).joinToString("\n") { it.joinToString("  ") { n -> CalculatorEngine.format(n) } }
                                             }
                                             modeOutput = value
@@ -601,28 +652,37 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                             Text(modeOutput, color = white)
                         }
                         "VECTOR" -> {
-                            OutlinedTextField(value = vectorA, onValueChange = { vectorA = it }, label = { Text("Vector A (comma-separated)") }, modifier = Modifier.fillMaxWidth())
+                            Text("2D or 3D vectors; comma-separated components", color = muted)
+                            OutlinedTextField(value = vectorA, onValueChange = { vectorA = it }, label = { Text("Vector A") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(value = vectorB, onValueChange = { vectorB = it }, label = { Text("Vector B") }, modifier = Modifier.fillMaxWidth())
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                listOf("Magnitude", "Dot", "Cross", "Angle").forEach { operation ->
-                                    TextButton(onClick = {
-                                        runCatching {
-                                            val a = parseVectorInput(vectorA)
-                                            val b = parseVectorInput(vectorB)
-                                            modeOutput = when (operation) {
-                                                "Magnitude" -> CalculatorEngine.format(VectorTools.magnitude(a))
-                                                "Dot" -> CalculatorEngine.format(VectorTools.dot(a, b))
-                                                "Cross" -> VectorTools.cross(a, b).joinToString(", ")
-                                                else -> CalculatorEngine.format(VectorTools.angleDegrees(a, b)) + "°"
-                                            }
-                                        }.onFailure { modeOutput = it.message ?: "Vector operation failed" }
-                                    }) { Text(operation, color = aqua) }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                listOf("Magnitude", "Dot", "Cross", "Angle", "Add", "Subtract", "Unit A", "Project A on B").chunked(4).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        row.forEach { operation ->
+                                            TextButton(onClick = {
+                                                runCatching {
+                                                    val a = parseVectorInput(vectorA)
+                                                    val b = parseVectorInput(vectorB)
+                                                    modeOutput = when (operation) {
+                                                        "Magnitude" -> CalculatorEngine.format(VectorTools.magnitude(a))
+                                                        "Dot" -> CalculatorEngine.format(VectorTools.dot(a, b))
+                                                        "Cross" -> VectorTools.cross(a, b).joinToString(", ")
+                                                        "Add" -> VectorTools.add(a, b).joinToString(", ") { CalculatorEngine.format(it) }
+                                                        "Subtract" -> VectorTools.subtract(a, b).joinToString(", ") { CalculatorEngine.format(it) }
+                                                        "Unit A" -> VectorTools.unit(a).joinToString(", ") { CalculatorEngine.format(it) }
+                                                        "Project A on B" -> VectorTools.projection(a, b).joinToString(", ") { CalculatorEngine.format(it) }
+                                                        else -> CalculatorEngine.format(VectorTools.angleDegrees(a, b)) + "°"
+                                                    }
+                                                }.onFailure { modeOutput = it.message ?: "Vector operation failed" }
+                                            }) { Text(operation, color = aqua) }
+                                        }
+                                    }
                                 }
                             }
                             Text(modeOutput, color = white)
                         }
                         "COMPLEX" -> {
-                            Text("Enter real and imaginary components", color = muted)
+                            Text("Complex values use a + bi form", color = muted)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedTextField(value = complexAReal, onValueChange = { complexAReal = it }, label = { Text("A real") }, modifier = Modifier.weight(1f))
                                 OutlinedTextField(value = complexAImaginary, onValueChange = { complexAImaginary = it }, label = { Text("A imag") }, modifier = Modifier.weight(1f))
@@ -631,22 +691,33 @@ fun CalculatorScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                                 OutlinedTextField(value = complexBReal, onValueChange = { complexBReal = it }, label = { Text("B real") }, modifier = Modifier.weight(1f))
                                 OutlinedTextField(value = complexBImaginary, onValueChange = { complexBImaginary = it }, label = { Text("B imag") }, modifier = Modifier.weight(1f))
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                listOf("A+B", "A−B", "A×B", "A÷B", "|A|", "√A").forEach { operation ->
-                                    TextButton(onClick = {
-                                        runCatching {
-                                            val a = ComplexNumber(complexAReal.toDouble(), complexAImaginary.toDouble())
-                                            val b = ComplexNumber(complexBReal.toDouble(), complexBImaginary.toDouble())
-                                            modeOutput = when (operation) {
-                                                "A+B" -> (a + b).format()
-                                                "A−B" -> (a - b).format()
-                                                "A×B" -> (a * b).format()
-                                                "A÷B" -> (a / b).format()
-                                                "|A|" -> CalculatorEngine.format(a.magnitude())
-                                                else -> a.squareRoot().format()
-                                            }
-                                        }.onFailure { modeOutput = it.message ?: "Complex operation failed" }
-                                    }) { Text(operation, color = aqua) }
+                            OutlinedTextField(value = complexPower, onValueChange = { complexPower = it }, label = { Text("Integer power n (−100 to 100)") }, modifier = Modifier.fillMaxWidth())
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                listOf("A+B", "A−B", "A×B", "A÷B", "|A|", "√A", "Conj(A)", "Arg(A)", "A²", "1/A", "A^n", "Polar A").chunked(4).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        row.forEach { operation ->
+                                            TextButton(onClick = {
+                                                runCatching {
+                                                    val a = ComplexNumber(complexAReal.toDouble(), complexAImaginary.toDouble())
+                                                    val b = ComplexNumber(complexBReal.toDouble(), complexBImaginary.toDouble())
+                                                    modeOutput = when (operation) {
+                                                        "A+B" -> (a + b).format()
+                                                        "A−B" -> (a - b).format()
+                                                        "A×B" -> (a * b).format()
+                                                        "A÷B" -> (a / b).format()
+                                                        "|A|" -> CalculatorEngine.format(a.magnitude())
+                                                        "√A" -> a.squareRoot().format()
+                                                        "Conj(A)" -> a.conjugate().format()
+                                                        "Arg(A)" -> CalculatorEngine.format(a.argumentDegrees()) + "°"
+                                                        "A²" -> a.square().format()
+                                                        "1/A" -> a.reciprocal().format()
+                                                        "A^n" -> a.integerPower(complexPower.toInt()).format()
+                                                        else -> CalculatorEngine.format(a.magnitude()) + " ∠ " + CalculatorEngine.format(a.argumentDegrees()) + "°"
+                                                    }
+                                                }.onFailure { modeOutput = it.message ?: "Complex operation failed" }
+                                            }) { Text(operation, color = aqua) }
+                                        }
+                                    }
                                 }
                             }
                             Text(modeOutput, color = white)
